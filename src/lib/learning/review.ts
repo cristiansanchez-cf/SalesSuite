@@ -125,7 +125,9 @@ export function claudeReview(apiKey: string): ReviewAi {
         output_config: { effort: 'medium' },
         system: SYSTEM,
         tools: [TOOL as unknown as Anthropic.Beta.BetaTool],
-        tool_choice: { type: 'tool', name: TOOL.name },
+        // Con «effort» no se puede forzar la herramienta (400: tool_choice tool/any no admitido): la elige ella; el
+        // sistema le pide que llame a save_review y, si no lo hace, se dice.
+        tool_choice: { type: 'auto' },
         messages: [{ role: 'user', content: `Cifras del periodo: ${JSON.stringify(metrics)}\n\nConversaciones:\n\n${text}` }],
       });
       const res = await stream.finalMessage();
