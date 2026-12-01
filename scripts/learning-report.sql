@@ -34,4 +34,7 @@ from public.assistant_log l left join public.tenant t on t.id = l.tenant_id grou
 select kind as tipo, coalesce(step, '-') as paso, count(*) as veces,
        max(at) at time zone 'Europe/Madrid' as el_ultimo
 from public.assistant_log where dir = 'error' group by 1, 2 order by 3 desc limit 20;
+\echo '== Errores agrupados por nuestro mensaje de error (sin lo que pidió nadie)'
+select l.kind as tipo, left(regexp_replace(l.meta->>'result', '[0-9a-f-]{36}', '<id>', 'g'), 90) as mensaje_de_error, count(*) as veces
+from public.assistant_log l where l.dir = 'error' group by 1, 2 order by 3 desc limit 15;
 rollback;
