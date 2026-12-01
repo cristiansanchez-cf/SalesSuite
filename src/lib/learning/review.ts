@@ -177,9 +177,11 @@ export function sanitizeReport(raw: unknown): ReviewReport {
 
 /** ¿Toca revisar? Cada REVIEW_EVERY_DAYS días (con una hora de margen, para que no se corra cada vez). */
 export async function reviewDue(store: LearningStore, now: Date): Promise<{ due: boolean; from: string }> {
-  const [last] = await store.reviews(1);
+  // Las que fallaron no cuentan: lo que no se pudo revisar entra en la siguiente.
+  const last = (await store.reviews(10)).find((r) => !r.error);
   const lastTo = last?.periodTo ?? null;
-  const from = lastTo ?? new Date(now.getTime() - (REVIEW_EVERY_DAYS + 1) * 86_400_000).toISOString();
+  // Sin ninguna buena todavía: las dos últimas semanas (lo que falló antes también entra).
+  const from = lastTo ?? new Date(now.getTime() - 14 * 86_400_000).toISOString();
   const due = !last || now.getTime() - Date.parse(last.periodTo) >= REVIEW_EVERY_DAYS * 86_400_000 - 3_600_000;
   return { due, from };
 }

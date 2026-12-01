@@ -56,6 +56,12 @@ describe('la revisión', () => {
     const later = await reviewDue(s, new Date('2026-11-28T05:00:00Z'));
     expect(later).toEqual({ due: true, from: now.toISOString() });
   });
+  test('una revisión que falló no cuenta: la siguiente empieza donde acabó la última buena (o dos semanas atrás)', async () => {
+    const s = demoLearningStore();
+    await s.saveReview({ periodFrom: '2026-11-23T06:00:00.000Z', periodTo: '2026-11-27T06:00:00.000Z', conversations: 3, messages: 7, metrics: {}, report: null, model: 'x', error: '400 tool_choice' });
+    const first = await reviewDue(s, new Date('2026-12-01T05:00:00Z'));
+    expect(first).toEqual({ due: true, from: '2026-11-17T05:00:00.000Z' });
+  });
   test('si la IA falla, queda la revisión con el error (y las cifras)', async () => {
     const s = demoLearningStore();
     await s.add([{ tenantId: T, userId: U1, dir: 'in', kind: 'text', text: 'hola', at: '2026-11-24T10:00:00Z' }]);

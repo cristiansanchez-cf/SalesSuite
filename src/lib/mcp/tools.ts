@@ -30,7 +30,8 @@ export const MCP_VERSION = '1.0.0';
 
 type Json = Record<string, unknown> | unknown[];
 const out = (v: Json) => ({ content: [{ type: 'text' as const, text: JSON.stringify(v, null, 2) }] });
-const fail = (msg: string) => ({ content: [{ type: 'text' as const, text: msg }], isError: true });
+/** `cause`: lo que falló de verdad, solo para el registro de aprendizaje (a su IA le llega el mensaje corto). */
+const fail = (msg: string, cause?: string) => ({ content: [{ type: 'text' as const, text: msg }], isError: true, ...(cause ? { _cause: cause.slice(0, 500) } : {}) });
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HOUR = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -56,23 +57,35 @@ export const INSTRUCTIONS = (space: string) => `Eres el asistente del CRM de ven
  * El servidor con sus herramientas. `ctx` monta el contexto de la persona (se llama solo al usar una herramienta).
  * Los errores del CRM (AdminError) vuelven como texto para la IA, en el idioma de la persona.
  */
-export function buildMcpServer(ctx: () => Promise<AdminContext>, info: { space: string; locale: Locale; log?: (tool: string, args: unknown, result: { text: string; isError: boolean }) => void }): McpServer {
+export function buildMcpServer(ctx: () => Promise<AdminContext>, info: { space: string; locale: Locale; log?: (tool: string, args: unknown, result: { text: string; isError: boolean; cause?: string }) => void }): McpServer {
   const server = new McpServer({ name: MCP_NAME, version: MCP_VERSION }, { instructions: INSTRUCTIONS(info.space) });
   // Aprender de las conversaciones (docs/APRENDIZAJE.md): cada herramienta que usa su IA, con lo que pidió y lo que salió.
   if (info.log) {
     const reg = server.registerTool.bind(server) as (...a: unknown[]) => unknown;
     (server as unknown as { registerTool: (...a: unknown[]) => unknown }).registerTool = (name: unknown, cfg: unknown, cb: unknown) =>
       reg(name, cfg, async (args: unknown, extra: unknown) => {
-        const r = await (cb as (a: unknown, e: unknown) => Promise<{ content?: Array<{ text?: string }>; isError?: boolean }>)(args, extra);
-        try { info.log!(String(name), args, { text: (r.content ?? []).map((c) => c.text ?? '').join('\n'), isError: !!r.isError }); } catch { /* nunca rompe la herramienta */ }
-        return r;
+        const r = await (cb as (a: unknown, e: unknown) => Promise<{ content?: Array<{ text?: string }>; isError?: boolean; _cause?: string }>)(args, extra);
+        try { info.log!(String(name), args, { text: (r.content ?? []).map((c) => c.text ?? '').join('\n'), isError: !!r.isError, ...(r._cause ? { cause: r._cause } : {}) }); } catch { /* nunca rompe la herramienta */ }
+        const { _cause: _, ...rest } = r;
+        return rest;
       });
   }
-  const run = <A>(fn: (admin: AdminContext, args: A) => Promise<Json>) => async (args: A) => {
-    try { return out(await fn(await ctx(), args)); } catch (e) {
+  // `retry`: las de solo leer se reintentan una vez si falla algo que no es un error nuestro (un corte momentáneo de la
+  // base de datos); las que escriben, no (podría quedar dos veces).
+  const run = <A>(fn: (admin: AdminContext, args: A) => Promise<Json>, o: { retry?: boolean } = {}) => async (args: A) => {
+    const once = async () => out(await fn(await ctx(), args));
+    try { return await once(); } catch (e) {
       if (e instanceof AdminError) return fail([e.message, ...(e.details ?? [])].join('\n'));
-      console.warn('[mcp]', e instanceof Error ? e.message : e);
-      return fail('Algo ha fallado en el CRM; prueba de nuevo en un momento.');
+      const first = e instanceof Error ? e.message : String(e);
+      console.warn('[mcp]', first);
+      if (o.retry) {
+        await new Promise((r) => setTimeout(r, 400));
+        try { return await once(); } catch (e2) {
+          if (e2 instanceof AdminError) return fail([e2.message, ...(e2.details ?? [])].join('\n'));
+          return fail('Algo ha fallado en el CRM; prueba de nuevo en un momento.', `${first} · reintento: ${e2 instanceof Error ? e2.message : String(e2)}`);
+        }
+      }
+      return fail('Algo ha fallado en el CRM; prueba de nuevo en un momento.', first);
     }
   };
   const id = z.string().uuid().describe('El id de la empresa (de buscar_empresas o lo_de_hoy).');
@@ -87,7 +100,7 @@ export function buildMcpServer(ctx: () => Promise<AdminContext>, info: { space: 
     const kinds = await admin.accounts.kinds().catch(() => []);
     const r = await admin.crm.accountSearch(a.texto);
     return r.slice(0, 10).map((c) => ({ id: c.id, nombre: c.name, ciudad: c.zone || null, tipo: kinds.find((k) => k.key === c.kind)?.label ?? null, descartada: c.discarded || undefined, coincidencia: Math.round(c.score * 100) / 100 }));
-  }));
+  }, { retry: true }));
 
   server.registerTool('ver_empresa', {
     title: 'Ver la ficha de una empresa',
@@ -112,7 +125,7 @@ export function buildMcpServer(ctx: () => Promise<AdminContext>, info: { space: 
       ultimas_interacciones: tl.items.slice(0, 10).map((i) => ({ cuando: i.happenedAt, canal: i.channel, resultado: i.outcome, nota: i.note, quien: i.userName, con: i.contactName })),
       propuestas: dossiers.map((d) => ({ titulo: d.title, estado: d.status, resultado: d.outcome })),
     };
-  }));
+  }, { retry: true }));
 
   server.registerTool('lo_de_hoy', {
     title: 'Lo de hoy',
