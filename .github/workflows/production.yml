@@ -10,7 +10,7 @@ on:
       what:
         description: Qué hacer
         type: choice
-        options: [migraciones, alta-espacio, las-dos, dossiers-ejemplo, traducir, superadmin, informe-crm, buscar-nombres, tope-ia, recordatorios, whatsapp-ecos]
+        options: [migraciones, alta-espacio, las-dos, dossiers-ejemplo, traducir, superadmin, informe-crm, buscar-nombres, tope-ia, recordatorios, whatsapp-ecos, aprendizaje]
         default: migraciones
       tenant:
         description: Espacio (carpeta de tenants/)
@@ -62,8 +62,8 @@ jobs:
           missing=""
           if [ "$WHAT" != "alta-espacio" ] && [ "$WHAT" != "dossiers-ejemplo" ] && [ "$WHAT" != "superadmin" ] && [ "$WHAT" != "traducir" ] && [ -z "$DB" ]; then missing="$missing SUPABASE_DB_URL"; fi
           if [ "$WHAT" = "traducir" ] && [ "$DRY" != "true" ] && [ -z "$ANTHROPIC" ]; then missing="$missing ANTHROPIC_API_KEY"; fi
-          if [ "$WHAT" != "migraciones" ] && [ "$WHAT" != "informe-crm" ] && [ "$WHAT" != "buscar-nombres" ] && [ "$WHAT" != "tope-ia" ] && [ "$WHAT" != "recordatorios" ] && [ "$WHAT" != "whatsapp-ecos" ] && [ -z "$URL" ]; then missing="$missing PUBLIC_SUPABASE_URL"; fi
-          if [ "$WHAT" != "migraciones" ] && [ "$WHAT" != "informe-crm" ] && [ "$WHAT" != "buscar-nombres" ] && [ "$WHAT" != "tope-ia" ] && [ "$WHAT" != "recordatorios" ] && [ "$WHAT" != "whatsapp-ecos" ] && [ -z "$KEY" ]; then missing="$missing SUPABASE_SERVICE_ROLE_KEY"; fi
+          if [ "$WHAT" != "migraciones" ] && [ "$WHAT" != "informe-crm" ] && [ "$WHAT" != "buscar-nombres" ] && [ "$WHAT" != "tope-ia" ] && [ "$WHAT" != "recordatorios" ] && [ "$WHAT" != "whatsapp-ecos" ] && [ "$WHAT" != "aprendizaje" ] && [ -z "$URL" ]; then missing="$missing PUBLIC_SUPABASE_URL"; fi
+          if [ "$WHAT" != "migraciones" ] && [ "$WHAT" != "informe-crm" ] && [ "$WHAT" != "buscar-nombres" ] && [ "$WHAT" != "tope-ia" ] && [ "$WHAT" != "recordatorios" ] && [ "$WHAT" != "whatsapp-ecos" ] && [ "$WHAT" != "aprendizaje" ] && [ -z "$KEY" ]; then missing="$missing SUPABASE_SERVICE_ROLE_KEY"; fi
           if [ -n "$missing" ]; then echo "::error::Faltan secretos:$missing (ver docs/PUESTA_EN_MARCHA.md, paso 3)"; exit 1; fi
           # Región de la base de datos (para elegir la misma en Vercel: docs/PUESTA_EN_MARCHA.md §Velocidad). Solo el host, nunca la URL.
           host=$(printf '%s' "$DB" | sed -E 's#^[a-z]+://([^@]*@)?([^:/?]+).*#\2#')
@@ -140,6 +140,15 @@ jobs:
           sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
           PGOPTIONS='-c default_transaction_read_only=on' psql "$SUPABASE_DB_URL" -v slug="$TENANT" -f scripts/wa-echoes-report.sql
 
+      # Aprender de las conversaciones (docs/APRENDIZAJE.md): revisiones hechas y fallos por día (solo cifras, sin textos).
+      - name: Aprendizaje
+        if: ${{ inputs.what == 'aprendizaje' }}
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
+          PGOPTIONS='-c default_transaction_read_only=on' psql "$SUPABASE_DB_URL" -f scripts/learning-report.sql
+
       # Tope de IA de un espacio (docs/COSTES.md §Tope): lo mismo que Plataforma → Coste por empresa → Tope de IA.
       - name: Tope de IA
         if: ${{ inputs.what == 'tope-ia' }}
@@ -159,13 +168,13 @@ jobs:
           psql "$SUPABASE_DB_URL" -v slug="$TENANT" -v usd="${TOPE:-keep}" -v per_day="$USOS" -v dry="$DRY" -f scripts/ai-limit.sql
 
       - uses: actions/setup-node@v5
-        if: ${{ inputs.what != 'migraciones' && inputs.what != 'informe-crm' && inputs.what != 'buscar-nombres' && inputs.what != 'tope-ia' && inputs.what != 'whatsapp-ecos' }}
+        if: ${{ inputs.what != 'migraciones' && inputs.what != 'informe-crm' && inputs.what != 'buscar-nombres' && inputs.what != 'tope-ia' && inputs.what != 'whatsapp-ecos' && inputs.what != 'aprendizaje' }}
         with:
           node-version: 22
           cache: npm
 
       - name: Instalar dependencias
-        if: ${{ inputs.what != 'migraciones' && inputs.what != 'informe-crm' && inputs.what != 'buscar-nombres' && inputs.what != 'tope-ia' && inputs.what != 'whatsapp-ecos' }}
+        if: ${{ inputs.what != 'migraciones' && inputs.what != 'informe-crm' && inputs.what != 'buscar-nombres' && inputs.what != 'tope-ia' && inputs.what != 'whatsapp-ecos' && inputs.what != 'aprendizaje' }}
         run: npm ci
 
       - name: Alta del espacio
