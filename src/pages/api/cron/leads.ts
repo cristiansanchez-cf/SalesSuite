@@ -41,7 +41,9 @@ export const GET: APIRoute = async ({ request }) => {
   // Aprender de las conversaciones (docs/APRENDIZAJE.md): una vez al día se mira si toca la revisión (cada 3 días).
   let review: string | null = null;
   const forceReview = new URL(request.url).searchParams.get('review') === 'force';
-  if ((now.getUTCHours() === 5 && now.getUTCMinutes() % 10 === 0 && now.getUTCMinutes() < 10) || forceReview) {
+  // Cualquier minuto entre las 05:00 y las 05:09 UTC (el cron va cada 10 min y puede llegar con retraso): reviewDue
+  // evita repetirla.
+  if ((now.getUTCHours() === 5 && now.getUTCMinutes() < 10) || forceReview) {
     try {
       const { learningStore } = await import('~/lib/learning/store');
       const { learningTick, reviewAi } = await import('~/lib/learning/review');
