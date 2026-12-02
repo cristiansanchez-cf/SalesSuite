@@ -3,6 +3,7 @@ import { defineMessages, type Locale } from '../core';
 
 const es = {
   forProspect: (p: string) => `Propuesta para ${p}`,
+  forInvestor: (p: string) => `Documento para ${p}`,
   ogWith: (tenant: string, p: string) => `Propuesta de ${tenant} para ${p}`,
   og: (tenant: string) => `Propuesta de ${tenant}`,
   scroll: 'Ver hacia abajo', slides: '▸ Ver como presentación', prev: 'Anterior', next: 'Siguiente', slidesNav: 'Diapositivas', deck: 'presentación',
@@ -16,6 +17,7 @@ export const proposalMessages = defineMessages({
   es,
   en: {
     forProspect: (p: string) => `Proposal for ${p}`,
+    forInvestor: (p: string) => `Prepared for ${p}`,
     ogWith: (tenant: string, p: string) => `${tenant}'s proposal for ${p}`,
     og: (tenant: string) => `Proposal from ${tenant}`,
     scroll: 'Scroll view', slides: '▸ View as slides', prev: 'Previous', next: 'Next', slidesNav: 'Slides', deck: 'presentation',
@@ -26,6 +28,7 @@ export const proposalMessages = defineMessages({
   },
   pt: {
     forProspect: (p: string) => `Proposta para ${p}`,
+    forInvestor: (p: string) => `Documento para ${p}`,
     ogWith: (tenant: string, p: string) => `Proposta de ${tenant} para ${p}`,
     og: (tenant: string) => `Proposta de ${tenant}`,
     scroll: 'Ver em rolagem', slides: '▸ Ver como apresentação', prev: 'Anterior', next: 'Próximo', slidesNav: 'Slides', deck: 'apresentação',
@@ -36,6 +39,7 @@ export const proposalMessages = defineMessages({
   },
   ko: {
     forProspect: (p: string) => `${p} 맞춤 제안서`,
+    forInvestor: (p: string) => `${p} 전용 자료`,
     ogWith: (tenant: string, p: string) => `${tenant}의 ${p} 맞춤 제안서`,
     og: (tenant: string) => `${tenant} 제안서`,
     scroll: '아래로 보기', slides: '▸ 슬라이드로 보기', prev: '이전', next: '다음', slidesNav: '슬라이드', deck: '프레젠테이션',

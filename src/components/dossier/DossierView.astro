@@ -36,10 +36,15 @@ const dossier: PublicDossier = (translations && Object.keys(translations).length
 } : raw;
 
 const total = resolveTotal(dossier);
+// Un deck de inversión (lleva bloques deck-*): «para quién es» es el inversor, no un local. En las pantallas del producto
+// (el móvil del invitado, la pantalla en vivo) el nombre del inversor no va como si fuera el local (Enjoy, 2-dic-2026:
+// «Entra en la página de Fondo X»): salen con el nombre de ejemplo de la marca.
+const investorDeck = dossier.items.some((it) => it.blockType.startsWith('deck-'));
 const blocks = await Promise.all(
   dossier.items.map(async (it) => {
     const r = resolveItem(it, dossier, total);
     if (r.ok) r.ctx.screenExamples = tenant.brand.screenExamples;
+    if (r.ok && investorDeck && !r.blockType.startsWith('deck-')) { r.ctx.prospectCompany = tenant.name; r.ctx.prospectName = null; }
     if (!r.ok) {
       console.error(`[dossier ${dossier.id}] item ${r.item.id} omitido: ${r.reason}`);
       return null;
@@ -94,7 +99,7 @@ const og = {
             <div class="deck__inner">
               <b.Comp {...b.props} {...extra} ctx={b.ctx} />
               {last && b.blockType !== 'pricing-card' && b.ctx.price && <ItemPrice price={b.ctx.price} />}
-              {i === slides.length - 1 && <DossierFooter tenant={tenant} title={dossier.title} prospect={prospect} locale={dossier.locale} repContact={dossier.repContact} />}
+              {i === slides.length - 1 && <DossierFooter tenant={tenant} title={dossier.title} prospect={prospect} locale={dossier.locale} repContact={dossier.repContact} deck={investorDeck} />}
             </div>
           </section>
         ))}
@@ -119,7 +124,7 @@ const og = {
           </div>
         ))}
       </main>
-      <DossierFooter tenant={tenant} title={dossier.title} prospect={prospect} locale={dossier.locale} repContact={dossier.repContact} />
+      <DossierFooter tenant={tenant} title={dossier.title} prospect={prospect} locale={dossier.locale} repContact={dossier.repContact} deck={investorDeck} />
       {!phone && <a class="deck__switch deck__switch--float" href={verUrl('slides')} data-testid="layout-slides">{pt.slides}</a>}
     </>
   )}
