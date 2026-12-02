@@ -1,0 +1,82 @@
+---
+/**
+ * deck-model ← el modelo por paquetes: al verse, los paquetes se encienden uno a uno y el total sube; se pueden quitar
+ * y poner (el total se recalcula). Las reglas del modelo, debajo.
+ */
+import "../deck/deck.css";
+import Section from "~/components/Section.astro";
+import Rich from "../deck/Rich.astro";
+import { interpolate } from "../resolve";
+import type { ModuleBaseProps } from "../types";
+import type { DeckModelProps } from './schema';
+
+type Props = DeckModelProps & ModuleBaseProps;
+const { eyebrow, title, lede, packages, unit, totalLabel, freeLabel, rules, callout, currency, ctx } = Astro.props;
+const t = (s: string) => interpolate(s, ctx);
+const locale = String(ctx?.locale ?? 'es');
+const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
+const total = packages.reduce((s, p) => s + (p.free ? 0 : p.price), 0);
+---
+<div data-module="deck-model" class="relative overflow-hidden" data-locale={locale} data-currency={currency}>
+  <Section>
+    {eyebrow && <p class="deck-eyebrow deck-in">{t(eyebrow)}</p>}
+    <h2 class="deck-title deck-in max-w-5xl" style="--d:80ms"><Rich text={t(title)} /></h2>
+    {lede && <p class="deck-lede deck-in" style="--d:140ms"><Rich text={t(lede)} /></p>}
+    <div class="md-grid deck-in" style="--d:220ms">
+      <div class="md-packs">
+        {packages.map((p, i) => (
+          <button type="button" class:list={['md-pack', p.free && 'md-pack--free']} aria-pressed="true" data-pack={i} data-price={p.free ? 0 : p.price} data-testid="model-pack">
+            <span class="md-pack__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+            <span class="md-pack__t"><b>{t(p.name)}{p.tag && <em class="deck-tag deck-tag--accent !text-[0.55rem] ml-2 align-middle">{t(p.tag)}</em>}</b>{p.includes && <small>{t(p.includes)}</small>}{p.note && <small class="md-pack__note"><Rich text={t(p.note)} /></small>}</span>
+            <span class="md-pack__price">{p.free ? freeLabel : money(p.price)}</span>
+          </button>
+        ))}
+      </div>
+      <div class="md-total deck-card deck-card--featured">
+        <p class="m-0 text-xs font-bold uppercase tracking-[0.2em] text-muted">{t(totalLabel)}</p>
+        <p class="deck-figure md-total__n" data-total={total} aria-live="polite">{money(total)}</p>
+        <p class="m-0 text-sm text-muted">{t(unit)}</p>
+      </div>
+    </div>
+    {rules.length > 0 && (
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {rules.map((r, i) => (
+          <div class="deck-card deck-card--line deck-in grid content-start gap-1" style={`--d:${500 + i * 90}ms`}>
+            <p class="m-0 font-display text-base font-extrabold leading-tight"><Rich text={t(r.title)} /></p>
+            {r.text && <p class="m-0 text-sm text-muted"><Rich text={t(r.text)} /></p>}
+          </div>
+        ))}
+      </div>
+    )}
+    {callout && <p class="deck-callout deck-in mt-5" style="--d:800ms"><Rich text={t(callout)} /></p>}
+  </Section>
+</div>
+
+<style>
+  .md-grid { margin-top: clamp(1.25rem, 4vh, 2.25rem); display: grid; gap: 1rem; align-items: stretch; }
+  @media (min-width: 900px) { .md-grid { grid-template-columns: minmax(0, 1fr) 17rem; } }
+  .md-packs { display: grid; gap: .5rem; }
+  @media (min-width: 700px) { .md-packs { grid-template-columns: 1fr 1fr; } }
+  .md-pack { display: flex; align-items: flex-start; gap: .7rem; text-align: left; padding: .85rem 1rem; border-radius: 14px; border: 1px solid rgb(var(--color-text) / .14); background: rgb(var(--color-surface) / .5);
+    color: rgb(var(--color-text)); cursor: pointer; opacity: .45; transition: opacity .25s cubic-bezier(.4,0,.2,1), border-color .25s, background .25s; }
+  .md-pack.is-on { opacity: 1; border-color: rgb(var(--color-primary) / .7); background: rgb(var(--color-primary) / .1); }
+  .md-pack--free.is-on { border-color: rgb(var(--color-accent) / .7); background: rgb(var(--color-accent) / .08); }
+  .md-pack__check { flex: none; width: 1.4rem; height: 1.4rem; border-radius: 99px; display: grid; place-items: center; border: 1.5px solid rgb(var(--color-text) / .3); color: transparent; transition: background .15s, color .15s, border-color .15s; }
+  .md-pack.is-on .md-pack__check { background: rgb(var(--color-primary)); border-color: rgb(var(--color-primary)); color: rgb(var(--color-primary-contrast, 255 255 255)); }
+  .md-pack--free.is-on .md-pack__check { background: rgb(var(--color-accent)); border-color: rgb(var(--color-accent)); color: rgb(var(--color-bg)); }
+  .md-pack__t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .md-pack__t b { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; }
+  .md-pack__t small { color: rgb(var(--color-muted)); font-size: .85rem; line-height: 1.35; } .md-pack__note { color: rgb(var(--color-text) / .85) !important; }
+  .md-pack__price { flex: none; font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .md-pack--free .md-pack__price { color: rgb(var(--color-accent)); }
+  .md-total { display: grid; align-content: center; gap: .35rem; text-align: center; container-type: inline-size; }
+  .md-total__n { color: rgb(var(--color-primary)); }
+  .md-total.is-bump .md-total__n { animation: md-bump .25s cubic-bezier(.4,0,.2,1); }
+  @keyframes md-bump { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .md-pack { transition: none; } .md-total.is-bump .md-total__n { animation: none; } }
+</style>
+
+<script>
+  import { mountAll } from '../runtime';
+  import { init } from './client';
+  mountAll('deck-model', init);
+</script>

@@ -11,7 +11,7 @@ import type { DeckTimelineProps } from './schema';
 type Props = DeckTimelineProps & ModuleBaseProps;
 const { eyebrow, title, quote, steps, callout, ctx } = Astro.props;
 const t = (s: string) => interpolate(s, ctx);
-const cols = steps.length >= 4 ? 'lg:grid-cols-4' : steps.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
+const cols = steps.length >= 5 ? 'lg:grid-cols-5' : steps.length === 4 ? 'lg:grid-cols-4' : steps.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
 ---
 <div data-module="deck-timeline" class="relative overflow-hidden">
   <div class="deck-glow" aria-hidden="true"></div>

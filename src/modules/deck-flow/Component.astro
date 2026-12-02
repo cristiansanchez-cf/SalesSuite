@@ -1,0 +1,115 @@
+---
+/**
+ * deck-flow ← la receta: los canales entran en el centro (líneas con pulsos que viajan) y, al elegir uno, su recorrido
+ * se enciende paso a paso y su reparto se llena. Va solo mientras se ve; tocar un canal lo deja ahí.
+ */
+import "../deck/deck.css";
+import Section from "~/components/Section.astro";
+import Rich from "../deck/Rich.astro";
+import { interpolate } from "../resolve";
+import type { ModuleBaseProps } from "../types";
+import type { DeckFlowProps } from './schema';
+
+type Props = DeckFlowProps & ModuleBaseProps;
+const { eyebrow, title, lede, hub, lanes, note, ctx } = Astro.props;
+const t = (s: string) => interpolate(s, ctx);
+const en = !String(ctx?.locale ?? 'es').startsWith('es');
+const PHASE2 = en ? 'Phase 2' : 'Fase 2';
+const id = `fl-${ctx?.itemId ?? 'x'}`;
+---
+<div data-module="deck-flow" class="relative overflow-hidden">
+  <Section>
+    {eyebrow && <p class="deck-eyebrow deck-in">{t(eyebrow)}</p>}
+    <h2 class="deck-title deck-in max-w-5xl" style="--d:80ms"><Rich text={t(title)} /></h2>
+    {lede && <p class="deck-lede deck-in" style="--d:140ms"><Rich text={t(lede)} /></p>}
+    <div class="fl-map deck-in" style="--d:220ms">
+      <div class="fl-lanes" role="tablist">
+        {lanes.map((l, i) => (
+          <button type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} class:list={['fl-lane', l.state === 'next' && 'fl-lane--next']} data-lane={i} data-testid="flow-lane">
+            <span class="fl-lane__t"><b>{t(l.label)}</b>{l.who && <small>{t(l.who)}</small>}</span>
+            {(l.tag || l.state === 'next') && <span class:list={['deck-tag !text-[0.58rem]', l.state !== 'next' && 'deck-tag--accent']}>{l.tag ? t(l.tag) : PHASE2}</span>}
+            <i class="fl-wire" aria-hidden="true"><i></i></i>
+          </button>
+        ))}
+      </div>
+      <div class="fl-hub" aria-hidden="true"><span class="fl-hub__ring"></span><b>{t(hub.label)}</b>{hub.text && <small>{t(hub.text)}</small>}</div>
+    </div>
+    {lanes.map((l, i) => (
+      <div class="fl-panel deck-card" role="tabpanel" id={`${id}-p${i}`} aria-labelledby={`${id}-t${i}`} hidden={i !== 0} data-panel={i}>
+        {l.text && <p class="m-0 text-[clamp(1rem,1.4vw,1.2rem)] text-muted"><Rich text={t(l.text)} /></p>}
+        {l.steps.length > 0 && (
+          <ol class="fl-steps">
+            {l.steps.map((s, j) => (<li style={`--k:${j}`}><span class="fl-steps__n">{j + 1}</span><span><Rich text={t(s)} /></span></li>))}
+          </ol>
+        )}
+        {(l.split || l.money) && (
+          <div class="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
+            {l.split && (
+              <div class="grid gap-2">
+                <p class="m-0 text-xs font-bold uppercase tracking-[0.18em] text-muted">{t(l.split.label)}</p>
+                <div class="fl-split">{l.split.parts.map((p, j) => <span class:list={['fl-split__p', `fl-split__p--${p.tone ?? (j === l.split!.parts.length - 1 ? 'primary' : 'muted')}`]} style={`--w:${p.percent}%;--k:${j}`}><b>{p.percent} %</b><small>{t(p.label)}</small></span>)}</div>
+                {l.split.note && <p class="m-0 text-xs text-muted">{t(l.split.note)}</p>}
+              </div>
+            )}
+            {l.money && <p class="fl-money m-0"><Rich text={t(l.money)} /></p>}
+          </div>
+        )}
+      </div>
+    ))}
+    {note && <p class="deck-in mt-5 text-xs font-bold uppercase tracking-[0.22em] text-muted" style="--d:700ms">{t(note)}</p>}
+  </Section>
+</div>
+
+<style>
+  .fl-map { margin-top: clamp(1.25rem, 4vh, 2.25rem); display: grid; gap: 1rem; align-items: center; }
+  @media (min-width: 900px) { .fl-map { grid-template-columns: minmax(0, 1fr) 13rem; gap: 0; } }
+  .fl-lanes { display: grid; gap: .5rem; }
+  .fl-lane { position: relative; display: flex; align-items: center; gap: .75rem; text-align: left; padding: .75rem 1rem; border-radius: 14px; border: 1px solid rgb(var(--color-text) / .14);
+    background: rgb(var(--color-surface) / .6); color: rgb(var(--color-text)); cursor: pointer; transition: border-color .25s, background .25s, opacity .25s; }
+  .fl-lane:hover { border-color: rgb(var(--color-primary) / .6); }
+  .fl-lane[aria-selected='true'] { border-color: rgb(var(--color-primary)); background: rgb(var(--color-primary) / .12); }
+  .fl-lane--next { border-style: dashed; opacity: .6; }
+  .fl-lane__t { flex: 1; min-width: 0; display: grid; } .fl-lane__t b { font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 800; }
+  .fl-lane__t small { color: rgb(var(--color-muted)); font-size: .85rem; }
+  /* El cable hasta el centro, con un pulso que viaja (solo en escritorio, donde el centro está al lado). */
+  .fl-wire { display: none; }
+  @media (min-width: 900px) {
+    .fl-lanes { padding-right: 3rem; }
+    .fl-wire { display: block; position: absolute; left: 100%; top: 50%; width: 3rem; height: 2px; background: rgb(var(--color-text) / .15); }
+    .fl-wire > i { position: absolute; top: -2px; left: 0; width: 6px; height: 6px; border-radius: 99px; background: rgb(var(--color-primary)); box-shadow: 0 0 10px rgb(var(--color-primary)); opacity: 0; }
+    [data-revealed] .fl-lane:not(.fl-lane--next) .fl-wire > i { animation: fl-pulse 1.6s cubic-bezier(.4,0,.2,1) infinite; animation-delay: calc(var(--n, 0) * 0.3s); }
+    .fl-lane--next .fl-wire { background: repeating-linear-gradient(90deg, rgb(var(--color-text) / .2) 0 4px, transparent 4px 8px); }
+    .fl-lane[aria-selected='true'] .fl-wire { background: rgb(var(--color-primary) / .6); }
+  }
+  @keyframes fl-pulse { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
+  .fl-hub { position: relative; justify-self: center; width: 11rem; aspect-ratio: 1; border-radius: 999px; display: grid; place-content: center; text-align: center; gap: .25rem; padding: 1rem;
+    background: radial-gradient(circle at 30% 30%, rgb(var(--color-primary) / .35), rgb(var(--color-bg) / .9) 70%); border: 1px solid rgb(var(--color-primary) / .5); }
+  .fl-hub b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; } .fl-hub small { font-size: .8rem; color: rgb(var(--color-muted)); }
+  .fl-hub__ring { position: absolute; inset: -8px; border-radius: 999px; border: 1px solid rgb(var(--color-primary) / .35); }
+  [data-revealed] .fl-hub__ring { animation: fl-ring 2.4s ease-out infinite; }
+  @keyframes fl-ring { 0% { transform: scale(.92); opacity: 1; } 100% { transform: scale(1.18); opacity: 0; } }
+  @media (max-width: 899px) { .fl-hub { display: none; } }
+  .fl-panel { margin-top: 1rem; display: grid; gap: 1rem; }
+  .fl-panel[hidden] { display: none; }
+  .fl-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
+  @media (min-width: 900px) { .fl-steps { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+  .fl-steps li { position: relative; display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .8rem; border-radius: 12px; border: 1px solid rgb(var(--color-text) / .12); font-size: .95rem;
+    opacity: .25; transition: opacity .25s cubic-bezier(.4,0,.2,1), border-color .25s; }
+  .fl-steps li.is-on { opacity: 1; border-color: rgb(var(--color-primary) / .55); }
+  .fl-steps__n { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 99px; display: grid; place-items: center; font-size: .75rem; font-weight: 800; background: rgb(var(--color-primary)); color: rgb(var(--color-primary-contrast, 255 255 255)); }
+  .fl-split { display: flex; height: 3rem; border-radius: 12px; overflow: hidden; background: rgb(var(--color-text) / .06); }
+  .fl-split__p { width: 0; display: grid; align-content: center; padding: 0 .75rem; overflow: hidden; white-space: nowrap; transition: width .7s cubic-bezier(.4,0,.2,1) calc(var(--k) * 120ms); }
+  .is-filled .fl-split__p { width: var(--w); }
+  .fl-split__p b { font-size: 1rem; font-weight: 800; } .fl-split__p small { font-size: .7rem; opacity: .85; }
+  .fl-split__p--primary { background: rgb(var(--color-primary)); color: rgb(var(--color-primary-contrast, 255 255 255)); }
+  .fl-split__p--accent { background: rgb(var(--color-accent)); color: rgb(var(--color-bg)); }
+  .fl-split__p--muted { background: rgb(var(--color-text) / .14); }
+  .fl-money { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.15; max-width: 22rem; }
+  @media (prefers-reduced-motion: reduce) { .fl-steps li { opacity: 1; transition: none; } .fl-split__p { transition: none; } .fl-wire > i, .fl-hub__ring { animation: none !important; } }
+</style>
+
+<script>
+  import { mountAll } from '../runtime';
+  import { init } from './client';
+  mountAll('deck-flow', init);
+</script>

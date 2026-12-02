@@ -40,6 +40,8 @@ export const TYPE_GUIDE: Record<BlockType, { use: string; special?: boolean }> =
   'deck-funnel': { use: 'Deck de inversión: embudo de mercado (de lo total a lo accesible), con la fuente de cada cifra.', special: true },
   'deck-matrix': { use: 'Deck de inversión: tabla de competencia con ✓ ✗ ~ ◐ y «ver solo lo nuestro».', special: true },
   'deck-calc': { use: 'Deck de inversión: calculadora de ejemplo (comisión por tipo de reserva, o % de un ticket).', special: true },
+  'deck-flow': { use: 'Deck de inversión: la receta del go-to-market, canales que llegan al centro, cada uno con su recorrido en pasos y su reparto (p. ej. 70/30 con una marca); fase 2 discontinua.', special: true },
+  'deck-model': { use: 'Deck de inversión: el modelo por paquetes, se encienden uno a uno y el total se suma; uno gratis cuenta como gratis; reglas del modelo debajo.', special: true },
 };
 
 export interface KitModule { key: string; blockType: string; name: string; description: string | null; props: unknown }

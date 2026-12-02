@@ -25,6 +25,12 @@ colores y fuentes del espacio. En los textos, `*así*` sale en el color principa
   producto (pasos clicables que resaltan pilares con su estado: disponible, en construcción, roadmap) · `deck-funnel` embudo
   de mercado (fuente al pasar el ratón) · `deck-matrix` tabla de competencia (✓ ✗ ~ ◐, «ver solo lo nuestro») ·
   `deck-calc` calculadora (comisión por tipo de reserva, o % de un ticket).
+- `deck-flow` la receta del go-to-market: canales que llegan al centro (pulsos que viajan), cada uno con sus pasos que
+  se encienden y su reparto que se llena (p. ej. 70/30 con una marca); `state: next` = fase 2, discontinuo y fuera del
+  bucle · `deck-model` el modelo por paquetes: se encienden uno a uno y el total sube; se quitan y se ponen; uno gratis
+  dice «Gratis» (migración 20270131: `deck-receta`, `deck-paquetes`, como extras).
+- Los bloques de producto también valen y son lo que más enseña (no son capturas): la pantalla en vivo (varias veces,
+  p. ej. la sala y un festival con `club.promo` para la marca), el móvil del invitado y la tarjeta de fidelidad.
 - Piezas comunes en `src/modules/deck/` (texto con acento, cifras que cuentan, CSS y animación).
 - Bloques de partida en el catálogo de cada espacio: `src/lib/decks/starter.ts` (migraciones 20270121, 20270123 y
   20270124). Los extra (`deck-casos`, `deck-ciclo`, `deck-embudo`, `deck-competencia-tabla`, `deck-calculadora`) no salen

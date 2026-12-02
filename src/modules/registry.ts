@@ -28,6 +28,8 @@ import { deckCycleSchema } from './deck-cycle/schema';
 import { deckFunnelSchema } from './deck-funnel/schema';
 import { deckMatrixSchema } from './deck-matrix/schema';
 import { deckCalcSchema } from './deck-calc/schema';
+import { deckFlowSchema } from './deck-flow/schema';
+import { deckModelSchema } from './deck-model/schema';
 import type { ModuleContext } from './types';
 
 /**
@@ -203,6 +205,18 @@ export const REGISTRY = {
     schema: deckCalcSchema,
     example: { title: 'Haz la cuenta', kind: 'stake', postMoney: 1000000 },
     load: () => import('./deck-calc/Component.astro'),
+  },
+  'deck-flow': {
+    label: 'Deck: la receta (canales que llegan al centro, con su recorrido y su reparto)',
+    schema: deckFlowSchema,
+    example: { title: 'Cómo *llegamos.*', hub: { label: 'Tu empresa' }, lanes: [{ label: 'Canal uno', steps: ['Primer paso', 'Segundo paso'] }, { label: 'Canal dos' }] },
+    load: () => import('./deck-flow/Component.astro'),
+  },
+  'deck-model': {
+    label: 'Deck: modelo por paquetes (el total se suma solo)',
+    schema: deckModelSchema,
+    example: { title: 'Cómo *ganamos dinero.*', packages: [{ name: 'Paquete uno', price: 25 }, { name: 'Paquete dos', price: 25 }] },
+    load: () => import('./deck-model/Component.astro'),
   },
 } as const satisfies Record<string, {
   label: string;
