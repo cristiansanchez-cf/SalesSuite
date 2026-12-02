@@ -197,6 +197,18 @@ async function send(wa: WhatsApp, phoneId: string, to: string, r: Reply, ask: st
   }
 }
 
+/**
+ * Los nombres que suelen salir en sus audios, para Whisper: su espacio, su nombre y sus empresas más recientes
+ * (Teresa: «SciScreen» y «Mariategui» salían mal escritos). Si algo falla, sin pista.
+ */
+async function vocabulary(d: AssistantDeps, admin: NonNullable<Awaited<ReturnType<AssistantDeps['actAs']>>>, tenantId: string): Promise<string> {
+  const [space, mine] = await Promise.all([
+    d.db.tenantNames([tenantId]).then((x) => x[tenantId] ?? '').catch(() => ''),
+    admin.accounts.list({ scope: 'mine', limit: 40 }).then((r) => r.items.map((a) => a.name)).catch(() => [] as string[]),
+  ]);
+  return [space, admin.session.displayName ?? '', ...mine.slice(0, 30)].filter(Boolean).join(', ');
+}
+
 export type AssistantResult = 'handled' | 'duplicate' | 'not_member';
 export function processAssistant(d: AssistantDeps, phoneId: string, member: Member, m: Inbound): Promise<AssistantResult> {
   // Lo que cueste (audio, IA) es de su espacio y de quien escribe (docs/COSTES.md).
@@ -224,7 +236,7 @@ async function processInScope(d: AssistantDeps, phoneId: string, member: Member,
   else if (m.kind === 'audio') {
     let text: string | null = null;
     if (d.transcribe && m.mediaId && d.wa?.media) {
-      try { text = (await d.transcribe(await d.wa.media(m.mediaId), locale)) || null; } catch (e) { console.warn('[assistant] audio', e instanceof Error ? e.message : e); }
+      try { text = (await d.transcribe(await d.wa.media(m.mediaId), locale, await vocabulary(d, admin, tenantId))) || null; } catch (e) { console.warn('[assistant] audio', e instanceof Error ? e.message : e); }
     }
     incoming = { kind: 'audio', text, forwarded: !!m.forwarded };
   } else if (m.kind === 'image') {

@@ -77,11 +77,19 @@ const AG = {
  * La agenda en una línea, para la plantilla (WhatsApp no deja saltos de línea en sus variables): «hoy: Club Sol
  * (llamar a Juan), Sala Marina (atrasado) · mañana: Ghecko · esta semana: La Parada (vie) y 2 más».
  */
+/** Corta en palabra entera, con «…», si pasa de `max`. */
+export function wordCut(t: string, max: number): string {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  return `${(sp > max * 0.5 ? cut.slice(0, sp) : cut).replace(/[\s,.;:·-]+$/u, '')}…`;
+}
 export function agendaLine(items: AgendaItem[], locale: string, max = 700, timeZone = 'Europe/Madrid'): string {
   const l = msgLocale(locale);
   const W = AG[l as keyof typeof AG] ?? AG.es;
   const tag = (i: AgendaItem) => {
-    const step = i.step ? i.step.replace(/\s+/g, ' ').trim().slice(0, 50) : '';
+    // Cortado en palabra entera y con «…» («Conseguir el lead de los promotores que hacen even» se leía mal).
+    const step = i.step ? wordCut(i.step.replace(/\s+/g, ' ').trim(), 50) : '';
     const day = i.bucket === 'week' && i.at ? new Intl.DateTimeFormat(l === 'en' ? 'en-GB' : l === 'fr' ? 'fr-FR' : 'es-ES', { weekday: 'short', timeZone }).format(new Date(i.at)).replace('.', '') : '';
     const extra = [i.bucket === 'cooling' ? W.cooling : i.bucket === 'overdue' ? W.overdue : '', day, step].filter(Boolean).join(', ');
     return `${i.name}${extra ? ` (${extra})` : ''}`;
@@ -95,7 +103,7 @@ export function agendaLine(items: AgendaItem[], locale: string, max = 700, timeZ
     group(W.tomorrow, items.filter((i) => i.bucket === 'tomorrow')), group(W.week, items.filter((i) => i.bucket === 'week'))].filter(Boolean).join(' · ');
   // Sin saltos ni tabuladores ni más de 4 espacios seguidos (Meta lo rechaza).
   const flat = line.replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ');
-  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+  return wordCut(flat, max);
 }
 /** Meta no tiene esa plantilla (aún no se ha creado o aprobado): se usa la de antes. */
 const noTemplate = (e: unknown) => /132001|does not exist|132000|template name/i.test(e instanceof Error ? e.message : String(e));

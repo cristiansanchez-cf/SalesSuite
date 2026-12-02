@@ -463,7 +463,11 @@ function lev(a: string, b: string): number {
 }
 /** Las empresas que más se parecen a lo dicho (las mejores primero). */
 export function matchAccounts<T extends { id: string; name: string }>(venue: string, accounts: T[], max = 5): Array<T & { score: number }> {
-  return accounts.map((a) => ({ ...a, score: nameScore(venue, a.name) })).filter((a) => a.score >= 0.6)
+  // Como en «Buscar empresas»: si su nombre contiene lo dicho entero (y no es una palabrita), cuenta como casi segura.
+  // «Nutramedix» → «NutraMedix España» sale sola; «Tennessee» con tres que lo llevan sigue preguntando (las tres a 0,9).
+  const key = nameKey(venue);
+  const boost = (n: string) => key.length >= 5 && ` ${nameKey(n)} `.includes(` ${key} `);
+  return accounts.map((a) => ({ ...a, score: boost(a.name) ? Math.max(0.9, nameScore(venue, a.name)) : nameScore(venue, a.name) })).filter((a) => a.score >= 0.6)
     .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'es')).slice(0, max);
 }
 

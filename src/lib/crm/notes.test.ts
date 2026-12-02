@@ -164,3 +164,15 @@ describe('apuntar: limpieza de lo que devuelve la IA (casos límite)', () => {
     expect(sanitizePeople('no')).toEqual([]);
   });
 });
+
+describe('emparejar la empresa dicha (Nutramedix, SciScreen 1-dic-2026)', () => {
+  test('si solo una la contiene entera, sale como casi segura; si varias, todas igual (se pregunta)', async () => {
+    const { matchAccounts } = await import('./notes');
+    const one = matchAccounts('Nutramedix', [{ id: 'n1', name: 'NutraMedix España' }, { id: 'x', name: 'Nutrición Científica Barcelona' }]);
+    expect(one[0]).toMatchObject({ id: 'n1' });
+    expect(one[0]!.score).toBeGreaterThanOrEqual(0.9);
+    expect(one[1]?.score ?? 0).toBeLessThan(0.85);
+    const many = matchAccounts('Tennessee', [{ id: 'a', name: 'Grupo Tennessee' }, { id: 'b', name: 'Pub Tennessee By Petra' }, { id: 'c', name: 'Tennessee Live Club - Discoteca Málaga' }]);
+    expect(many.filter((x) => x.score >= 0.9)).toHaveLength(3);
+  });
+});

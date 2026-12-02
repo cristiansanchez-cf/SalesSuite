@@ -193,6 +193,11 @@ describe('el recordatorio de la mañana, como agenda', () => {
     expect(l).not.toMatch(/[\n\t]| {5}/);
   });
 
+  test('el próximo paso largo se corta en palabra entera, con «…» (no «hacen even»)', () => {
+    const l = agendaLine([{ name: 'DonDJ', bucket: 'cooling', cooling: 4, step: 'Conseguir el lead de los promotores que hacen eventos en Valencia', at: null, contact: null }], 'es');
+    expect(l).toBe('hoy: DonDJ (se enfría, Conseguir el lead de los promotores que hacen…)');
+  });
+
   test('con la plantilla de la agenda: sale aunque hoy no haya nada; si Meta no la tiene, la de antes', async () => {
     const sent: unknown[][] = [];
     const ok = { async sendTemplate(...a: unknown[]) { sent.push(a); return { id: null }; } };

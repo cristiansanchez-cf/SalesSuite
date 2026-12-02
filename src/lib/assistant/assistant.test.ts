@@ -583,6 +583,16 @@ describe('de punta a punta (demo)', () => {
     resetDemoLeads();
   });
 
+  test('al oír un audio, Whisper recibe la pista: su espacio, su nombre y sus empresas (SciScreen, Mariategui)', async () => {
+    const member = { tenantId: ENJOY, userId: REP };
+    const hints: Array<string | undefined> = [];
+    const hear = async (_a: unknown, _l?: string, prompt?: string) => { hints.push(prompt); return 'He estado en Club Sol'; };
+    await processAssistant({ ...deps(), transcribe: hear }, '123', member, msg('wh1', { kind: 'audio', mediaId: 'media-9' }));
+    expect(hints).toHaveLength(1);
+    expect(hints[0]).toContain('Enjoy');
+    expect(hints[0]!.split(', ').length).toBeGreaterThan(2);
+  });
+
   test('un audio → lo entiende → Guardar → la interacción queda en Club Sol a su nombre', async () => {
     const member = { tenantId: ENJOY, userId: REP };
     expect(await processAssistant(deps(), '123', member, msg('w1', { kind: 'audio', mediaId: 'media-1' }))).toBe('handled');
