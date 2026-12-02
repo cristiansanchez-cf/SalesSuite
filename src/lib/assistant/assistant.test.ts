@@ -309,6 +309,29 @@ describe('la conversación', () => {
     expect(applied).toHaveLength(0);
   });
 
+  test('Soria Natural: corregir una palabra no descarta ni cambia el resultado (lo que no nombra se queda)', async () => {
+    let calls = 0;
+    const { ops } = fakeOps({
+      split: async () => {
+        calls++;
+        // La IA, al rehacerlo con la corrección, se inventa el descarte y cambia canal y resultado (lo que pasó).
+        return calls === 1
+          ? [{ ...item('Soria Natural', { channel: 'other', outcome: 'meeting', nextStep: 'Videollamada para el feedback' }), candidates: [cand('s1', 'Soria Natural', 1)] }]
+          : [{ ...item('Soria Natural', { channel: 'whatsapp', outcome: 'not_interested', discard: 'not_interested', discardWhy: 'Declinaron la propuesta', nextStep: 'Videollamada para el feedback' }), candidates: [cand('s1', 'Soria Natural', 1)] }];
+      },
+    });
+    const a = await run(ops, { kind: 'audio', text: 'Ángel dice que han declinado la propuesta porque el Departamento de Regulatoris ya lo hace; le pedí una videollamada y dijo el jueves' });
+    expect(a.state.step).toBe('confirm');
+    const b = await run(ops, { kind: 'text', text: 'Es Regulatory' }, a.state);
+    expect(b.state.step).toBe('confirm');
+    const text = b.replies.at(-1)!.text;
+    expect(text).not.toContain('Se descarta');
+    expect(text).toContain('cita conseguida');
+    // Si la corrección sí lo dice, se descarta.
+    const c = await run(ops, { kind: 'text', text: 'Descártala, no les interesa' }, a.state);
+    expect(c.replies.at(-1)!.text).toContain('Se descarta');
+  });
+
   test('tarjeta + «Jumanji» → elegir 1: un solo resumen (no dos)', async () => {
     const nico = { name: 'Nico Jumanji', role: null, phone: '+34 617 29 55 85', email: null, instagram: null, linkedin: null, note: null };
     const { ops } = fakeOps({ split: async () => [{ ...item('Jumanji', { people: [nico] }), candidates: [cand('j1', 'Jumanji Copas', 0.7), cand('d1', 'Dj Juanki Discomóvil', 0.5)] }] });

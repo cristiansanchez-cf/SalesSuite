@@ -104,6 +104,21 @@ export type State =
 
 /** Un arreglo rápido tras guardar es una frase corta; un relato (más de LONG_WORDS) nunca es un arreglo de fichas. */
 const QUICK_FIX_WORDS = 20;
+/**
+ * Al corregir, la IA rehace el resumen entero y a veces cambia lo que nadie ha pedido: Teresa corrigió «Regulatoris»
+ * por «Regulatory» y Soria Natural salió descartada y «no interesado» (1-dic-2026). Lo que la corrección no nombra se
+ * queda como estaba: el descarte (salvo que hable de descartar o de que no interesa), y el canal y el resultado (salvo
+ * que hable de ellos o sea un relato largo).
+ */
+const DISCARD_CUE = /(descart|no (?:le|les|nos) interes|no interes|no encaj|cerrad|ha cerrado|declin|rechaz|no quieren|fuera del crm|discard|not interested|closed|n[aã]o (?:lhes )?interessa)/iu;
+const CHANNEL_OUTCOME_CUE = /(whats|email|correo|mail|llam|tel[eé]fono|visit|reuni|linkedin|instagram|contest|respond|interes|cita|demo|no contesta|sin respuesta|canal|resultado)/iu;
+export function keepUnasked<T extends { discard?: unknown; discardWhy?: unknown; channel?: unknown; outcome?: unknown }>(before: T, after: T, addition: string): T {
+  if (!addition.trim()) return after;
+  const out = { ...after };
+  if (!DISCARD_CUE.test(addition)) { out.discard = before.discard ?? null; out.discardWhy = before.discardWhy ?? null; }
+  if (addition.split(/\s+/).filter(Boolean).length <= QUICK_FIX_WORDS && !CHANNEL_OUTCOME_CUE.test(addition)) { out.channel = before.channel; out.outcome = before.outcome; }
+  return out;
+}
 /** Dice claro que cambia el nombre (no un «es solo…» que puede ser una respuesta). */
 const NAME_CUE = /(nombre|se llama|ll[aá]mal[ao]|renombr|name|nome)/iu;
 /** Una pregunta de la cualificación en una línea: «• ¿Hay fiesta? (Es su negocio / Algunas noches / No)». */
@@ -322,6 +337,8 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
       items = [{ ...it, interaction: [it.interaction, `${T.convo}:\n${chat.join('\n')}`].filter(Boolean).join('\n\n').slice(0, 4000) }];
     }
     const pending: Pending[] = [];
+    // Lo que se añade ahora (al corregir o sumar algo a lo de antes): lo que va después de la última «Corrección:».
+    const addition = prev.length ? (correction ?? text.split(`${T.correction}:`).at(-1) ?? text) : '';
     for (const it of items) {
       // Al corregir: lo que ya había elegido para esa empresa (la misma u otra con el mismo nombre) se mantiene.
       // Al corregir, lo que ya había elegido para esa empresa (por su nombre; si solo hay una, esa aunque cambie el nombre).
@@ -339,7 +356,7 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
       // Al corregir, el sitio que diga ahora manda sobre el de antes («no, está en Murcia»).
       const fixed = correction && d.ops.placeIn ? await d.ops.placeIn(saidPlace(correction) ?? correction).catch(() => null) : null;
       const place = fixed ?? was?.place ?? (d.ops.placeIn ? await d.ops.placeIn(about).catch(() => null) : null);
-      pending.push({ item: it, candidates: it.candidates, choice, place, noPlace: was?.noPlace });
+      pending.push({ item: was ? keepUnasked(was.item, it, addition) : it, candidates: it.candidates, choice, place, noPlace: was?.noPlace });
     }
     return next(pending, { source: text });
   };
