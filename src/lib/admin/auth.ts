@@ -35,6 +35,7 @@ import { supabaseEvidenceDb } from '../evidence/db-supabase';
 import { createEvidenceService, type EvidenceService } from '../evidence/service';
 import type { AccountsDb } from '../accounts/db';
 import { demoAccountsDb } from '../accounts/db-demo';
+import { forgetting } from '../accounts/shared';
 import { supabaseAccountsDb } from '../accounts/db-supabase';
 import { memoReads, type ReadCache } from '../data/request-cache';
 import { createAccountsService, emptyAccountsDb, type AccountsService } from '../accounts/service';
@@ -234,7 +235,7 @@ export async function authenticate(ctx: RequestLike, tenant: TenantContext): Pro
     if (!u) return { kind: 'anonymous' };
     const ddb = demoAdminDb();
     return touchSeen(ctx, ddb, await buildAdminContext(ddb, { id: u.id, email: u.email, name: u.display_name || null }, tenant, 'demo',
-      { identity: demoIdentity(), assets: demoAssets, supabase: null, playbookDb: demoPlaybookDb(), evidenceDb: demoEvidenceDb(), partnerDb: () => demoAdminDb(), notifyDb: demoNotifyDb(), accountsDb: demoAccountsDb, crmDb: demoCrmDb, commissionsDb: demoCommissionsDb, analyticsDb: demoAnalyticsDb(), orgDb: demoOrgDb(), contentDb: demoContentI18nDb(), requestCache: true }), tenant.id);
+      { identity: demoIdentity(), assets: demoAssets, supabase: null, playbookDb: demoPlaybookDb(), evidenceDb: demoEvidenceDb(), partnerDb: () => demoAdminDb(), notifyDb: demoNotifyDb(), accountsDb: demoAccountsDb, crmDb: (a: string) => forgetting(demoCrmDb(a)), commissionsDb: demoCommissionsDb, analyticsDb: demoAnalyticsDb(), orgDb: demoOrgDb(), contentDb: demoContentI18nDb(), requestCache: true }), tenant.id);
   }
   const sb = supabaseServerClient(ctx);
   // getUser() valida el JWT contra Supabase Auth (getSession() solo lee la cookie).
@@ -246,7 +247,7 @@ export async function authenticate(ctx: RequestLike, tenant: TenantContext): Pro
 
 /** El cableado de Supabase con el cliente de una sesión (la RLS es la de esa persona). */
 function supabaseDeps(sb: SupabaseClient): Deps {
-  return { identity: serviceIdentity(), assets: supabaseAssets(sb), supabase: sb, playbookDb: supabasePlaybookDb(sb), evidenceDb: supabaseEvidenceDb(sb), partnerDb: () => supabaseAdminDb(sb, { partner: true }), notifyDb: supabaseNotifyDb(sb), accountsDb: () => supabaseAccountsDb(sb), crmDb: () => supabaseCrmDb(sb), commissionsDb: () => supabaseCommissionsDb(sb), analyticsDb: supabaseAnalyticsDb(sb), orgDb: supabaseOrgDb(sb), contentDb: supabaseContentI18nDb(sb), requestCache: true };
+  return { identity: serviceIdentity(), assets: supabaseAssets(sb), supabase: sb, playbookDb: supabasePlaybookDb(sb), evidenceDb: supabaseEvidenceDb(sb), partnerDb: () => supabaseAdminDb(sb, { partner: true }), notifyDb: supabaseNotifyDb(sb), accountsDb: () => supabaseAccountsDb(sb), crmDb: () => forgetting(supabaseCrmDb(sb)), commissionsDb: () => supabaseCommissionsDb(sb), analyticsDb: supabaseAnalyticsDb(sb), orgDb: supabaseOrgDb(sb), contentDb: supabaseContentI18nDb(sb), requestCache: true };
 }
 
 /**
@@ -258,7 +259,7 @@ export async function contextAs(tenant: TenantContext, userId: string): Promise<
     const u = demoDb().users.find((x) => x.id === userId);
     if (!u) return null;
     const r = await buildAdminContext(demoAdminDb(), { id: u.id, email: u.email, name: u.display_name || null }, tenant, 'demo',
-      { identity: demoIdentity(), assets: demoAssets, supabase: null, playbookDb: demoPlaybookDb(), evidenceDb: demoEvidenceDb(), partnerDb: () => demoAdminDb(), notifyDb: demoNotifyDb(), accountsDb: demoAccountsDb, crmDb: demoCrmDb, commissionsDb: demoCommissionsDb, analyticsDb: demoAnalyticsDb(), orgDb: demoOrgDb(), contentDb: demoContentI18nDb() });
+      { identity: demoIdentity(), assets: demoAssets, supabase: null, playbookDb: demoPlaybookDb(), evidenceDb: demoEvidenceDb(), partnerDb: () => demoAdminDb(), notifyDb: demoNotifyDb(), accountsDb: demoAccountsDb, crmDb: (a: string) => forgetting(demoCrmDb(a)), commissionsDb: demoCommissionsDb, analyticsDb: demoAnalyticsDb(), orgDb: demoOrgDb(), contentDb: demoContentI18nDb() });
     return r.kind === 'ok' ? r.admin : null;
   }
   const url = env('PUBLIC_SUPABASE_URL'), anon = env('PUBLIC_SUPABASE_ANON_KEY'), key = env('SUPABASE_SERVICE_ROLE_KEY');

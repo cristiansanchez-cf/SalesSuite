@@ -9,6 +9,7 @@ import { can } from '../admin/permissions';
 import { AdminError } from '../admin/service';
 import type { AdminSession, MemberRecord } from '../admin/types';
 import type { AccountsDb } from '../accounts/db';
+import { shortShared } from '../accounts/shared';
 import { alertsOf, daysSince, STAGES, stageOf, stageSince, type PipelineInput, type Stage } from './pipeline';
 import { claudeModelPlan, fixtureModelPlan, MAX_MODEL_TEXT, readPlan, type ModelPlan, type ModelPlanApi } from './packages-ai';
 import { qualLabeler, qualQuestions, type QualQuestion } from './qual-labels';
@@ -184,7 +185,10 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
   const label = (m: MemberRecord | undefined) => (m ? m.displayName || m.email : null);
   async function allAccounts(): Promise<Account[]> { return accounts.listAccounts(t, { limit: 20000 }); }
   /** Todas, con pocas columnas: para buscar, agrupar o ver duplicados (mucho más ligero que allAccounts). */
-  async function accountIndex(): Promise<AccountRef[]> { return accounts.listAccountIndex(t, 20000); }
+  // Lo mismo, compartido unos segundos por espacio y persona: su IA lanza 20-60 búsquedas a la vez (SciScreen, 1-dic-2026)
+  // y cada una cargaba todas las empresas; ahora la ráfaga lee una vez (shortShared).
+  async function accountIndex(): Promise<AccountRef[]> { return shortShared(`idx:${t}:${s.userId}`, () => accounts.listAccountIndex(t, 20000)); }
+  const zonesShared = () => shortShared(`zones:${t}:${s.userId}`, () => accounts.listZones(t));
   async function fields(): Promise<CrmField[]> { return (await accounts.listFields(t)).sort((a, b) => a.position - b.position || a.label.localeCompare(b.label, 'es')); }
 
   function views(cs: Contact[], links: ContactLink[], accs: Map<string, AccountRef>, ms: Map<string, MemberRecord>): PersonView[] {
@@ -1824,7 +1828,7 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
     requireUse();
     const query = String(q ?? '').trim().slice(0, 80);
     if (query.length < 2) return [];
-    const [index, zones] = await Promise.all([accountIndex(), accounts.listZones(t)]);
+    const [index, zones] = await Promise.all([accountIndex(), zonesShared()]);
     // «Trabaja con» busca solo entre las de un tipo (promotoras o DJs, §29).
     const all = kind ? index.filter((a) => a.kind === kind) : index;
     const key = nameKey(query);

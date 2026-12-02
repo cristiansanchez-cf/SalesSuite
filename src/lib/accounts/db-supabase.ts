@@ -1,3 +1,4 @@
+import { forgetting } from './shared';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AccountInsert, AccountsDb } from './db';
 import type { CrmField, FieldType } from '../crm/fields';
@@ -57,7 +58,7 @@ const toZone = (r: Row): Zone => ({ id: r.id, tenantId: r.tenant_id, parentId: r
 const like = (q: string) => `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
 
 export function supabaseAccountsDb(sb: SupabaseClient): AccountsDb {
-  return {
+  return forgetting<AccountsDb>({
     async listZones(t) { return (check(await sb.from('zone').select('*').eq('tenant_id', t)) ?? []).map(toZone); },
     async bumpUsage(t, kind, limit) { return !!check(await sb.rpc('bump_usage', { p_tenant: t, p_kind: kind, p_limit: limit })); },
     async bumpResearch(t, userLimit, tenantLimit) {
@@ -271,5 +272,5 @@ export function supabaseAccountsDb(sb: SupabaseClient): AccountsDb {
     async decide(dossierId, decision) {
       return (check(await sb.from('dossier').update({ account_decision: decision }).eq('id', dossierId).select('id')) ?? []).length > 0;
     },
-  };
+  });
 }

@@ -2,6 +2,7 @@
  * Cuentas en memoria (modo DEMO). Replica supabase/migrations/20261012000000_accounts.sql:
  * account_guard, account_audit, account_touch y dossier_account_sync, con las reglas de rules.ts.
  */
+import { forgetting } from './shared';
 import { randomUUID } from 'node:crypto';
 import { demoDb, demoRoleOf, type AccountRow, type CrmFieldRow, type DossierRow } from '../data/store';
 import type { CrmField, FieldType } from '../crm/fields';
@@ -161,7 +162,7 @@ export function demoAccountsDb(actorId: string): AccountsDb {
     logTouch(row, actorId, 'created');
     return row.id;
   }
-  return {
+  return forgetting<AccountsDb>({
     async listZones(t) { return db().zone.filter((z) => z.tenant_id === t).map(toZone); },
     async aiLimits(t) {
       if (!roleOf(t, actorId) && !demoDb().users.find((u) => u.id === actorId)?.platform_admin) throw new Error('permission denied: No es del equipo');
@@ -571,5 +572,5 @@ export function demoAccountsDb(actorId: string): AccountsDb {
       resolveNotifications(d.tenant_id, 'account_conflict', d.id);
       return true;
     },
-  };
+  });
 }
