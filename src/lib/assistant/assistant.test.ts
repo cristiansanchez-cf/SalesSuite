@@ -5,7 +5,7 @@ import { demoDb, resetDemoDb } from '../data/store';
 import type { NoteItem } from '../crm/notes';
 import { parseWebhook, type Inbound } from '../leads/whatsapp';
 import { demoAssistantDb, resetDemoAssistant } from './db-demo';
-import { handle, REMINDER_TTL_MS, STATE_TTL_MS, type AssistantOps, type Candidate, type ReminderItem, type State } from './flow';
+import { ANSWER_TTL_MS, handle, REMINDER_TTL_MS, STATE_TTL_MS, type AssistantOps, type Candidate, type ReminderItem, type State } from './flow';
 import { processAssistant, teamMember } from './process';
 import { fixtureTranscriber } from './transcribe';
 import { demoReminderDb, demoReminderLog } from './reminders-db';
@@ -66,9 +66,22 @@ describe('la conversación', () => {
     expect(ch.replies[0].text).toContain('¿Qué cambio?');
     expect(ch.state.step).toBe('amend');
     expect((await run(ops, { kind: 'text', text: 'cancelar' }, a.state)).state.step).toBe('idle');
-    const late = await run(ops, { kind: 'button', id: 'save' }, a.state, new Date(NOW.getTime() + STATE_TTL_MS + 1000));
+    // Un botón de hace un rato aún vale (Tennessee: contestó a los 31 min); de hace más de 12 horas, ya no.
+    const late = await run(ops, { kind: 'button', id: 'save' }, a.state, new Date(NOW.getTime() + ANSWER_TTL_MS + 1000));
     expect(late.replies[0].text).toContain('ya no está pendiente');
     expect(applied).toHaveLength(0);
+    await run(ops, { kind: 'button', id: 'save' }, a.state, new Date(NOW.getTime() + STATE_TTL_MS + 60_000));
+    expect(applied).toHaveLength(1);
+  });
+  test('Tennessee: «1» a los 31 minutos elige de la lista (no se lee como algo nuevo)', async () => {
+    const { ops, applied } = fakeOps({ split: async () => [{ ...item('Tennessee Life Club'), candidates: [cand('t1', 'Tennessee Live Club - Discoteca Málaga', 0.7), cand('t2', 'Grupo Tennessee', 0.6)] }] });
+    const a = await run(ops, { kind: 'text', text: 'He hablado con Tennessee Life Club, les va bien' });
+    expect(a.state.step).toBe('pick');
+    const later = new Date(NOW.getTime() + 31 * 60_000);
+    const b = await run(ops, { kind: 'text', text: '1' }, a.state, later);
+    expect(b.replies[0].text).toContain('Tennessee Live Club - Discoteca Málaga');
+    expect(b.state.step).toBe('confirm');
+    void applied;
   });
   test('«Cambiar» corrige sobre lo que contó: no se pierde nada ni vuelve a preguntar la empresa (caso La Parada)', async () => {
     const seen: string[] = [];
@@ -266,6 +279,20 @@ describe('la conversación', () => {
     const f = await run(ops, { kind: 'text', text: 'Cualifica Club Sol: tiene pantallas y hacen fiestas los viernes' });
     expect(f.replies[0].text).toContain('Marcado en *Club Sol*');
     expect(told.at(-1)).toBe('tiene pantallas y hacen fiestas los viernes');
+  });
+  test('Mestizo: tras preguntar la cualificación, «…solo es lista…» se marca (no busca una empresa «Lista»)', async () => {
+    const searched: string[] = [];
+    const { ops } = fakeOps({
+      qualifyFrom: async () => ({ name: 'Mestizo Valencia', marked: ['DJ: Sin DJ (lista)', 'Dinámicas o redes: A medias'], gaps: [] }),
+      search: async (q) => { searched.push(q); return [cand('f1', 'Fiesta DJ Valencia', 0.5), cand('f2', 'Mi Fiesta DJs', 0.45)]; },
+      understand: async () => ({ isEdit: true, edits: [{ target: 'lista', rename: null, place: null, kind: null, discard: null, discardWhy: null, restore: false, linkTo: null, note: null }] }),
+      edit: async () => ({ name: 'x', zone: '' }),
+    });
+    const saved = { step: 'saved' as const, at: new Date().toISOString(), saved: [{ id: 'm1', name: 'Mestizo Valencia' }], ask: { id: 'm1', name: 'Mestizo Valencia' } };
+    const r = await run(ops, { kind: 'text', text: 'No tiene ningún tipo de dj solo es lista y a medias dinámica en redes' }, saved);
+    expect(r.state.step).toBe('saved');
+    expect(r.replies[0].text).toContain('Marcado en *Mestizo Valencia*: DJ: Sin DJ (lista)');
+    expect(searched).toEqual([]);
   });
   test('tarjeta + «Jumanji» → elegir 1: un solo resumen (no dos)', async () => {
     const nico = { name: 'Nico Jumanji', role: null, phone: '+34 617 29 55 85', email: null, instagram: null, linkedin: null, note: null };

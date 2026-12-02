@@ -104,11 +104,18 @@ export type State =
 
 /** Un arreglo rápido tras guardar es una frase corta; un relato (más de LONG_WORDS) nunca es un arreglo de fichas. */
 const QUICK_FIX_WORDS = 20;
+/** Dice claro que cambia el nombre (no un «es solo…» que puede ser una respuesta). */
+const NAME_CUE = /(nombre|se llama|ll[aá]mal[ao]|renombr|name|nome)/iu;
 /** Una pregunta de la cualificación en una línea: «• ¿Hay fiesta? (Es su negocio / Algunas noches / No)». */
 const qLine = (q: QualQuestion) => `• ${q.question}${q.options.length <= 5 ? ` (${q.options.map((o) => o.label).join(' / ')})` : ''}`;
 const LONG_WORDS = 60;
 /** Lo que queda a medias caduca a la media hora (luego se empieza de nuevo). */
 export const STATE_TTL_MS = 30 * 60_000;
+/**
+ * Pero contestar a lo que preguntó (un número de la lista o un botón) vale durante horas: Cristian contestó «1» a los 31
+ * minutos y se leyó como algo nuevo (Tennessee, 29-nov-2026).
+ */
+export const ANSWER_TTL_MS = 12 * 3_600_000;
 const MAX_FORWARDED = 30;
 /** El recordatorio de la mañana espera su respuesta todo el día. */
 export const REMINDER_TTL_MS = 14 * 3_600_000;
@@ -246,7 +253,8 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
   const T: AssistantText = assistantMessages[(d.locale ?? 'es') as keyof typeof assistantMessages] ?? assistantMessages.es;
   const at = d.now.toISOString();
   const today = at.slice(0, 10);
-  const ttl = prev.step === 'reminder' ? REMINDER_TTL_MS : STATE_TTL_MS;
+  const answering = msg.kind === 'button' || (msg.kind === 'text' && /^\s*\d{1,2}\s*$/.test(msg.text ?? ''));
+  const ttl = prev.step === 'reminder' ? REMINDER_TTL_MS : answering ? ANSWER_TTL_MS : STATE_TTL_MS;
   const state: State = prev.step !== 'idle' && d.now.getTime() - Date.parse(prev.at) > ttl ? { step: 'idle' } : prev;
   const idle: State = { step: 'idle' };
   const say = (text: string, buttons?: Reply['buttons']): Reply => ({ text, ...(buttons ? { buttons } : {}) });
@@ -562,7 +570,10 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
   // hacen 2 fiestas al mes»). Si no saca nada de su cualificación, sigue como siempre (puede ser algo nuevo).
   // Una corrección corta («es solo Euforia», «está en Murcia», «corrige…») va antes: es arreglar, no cualificar.
   const fixing = (words <= QUICK_FIX_WORDS && (!!saidName(text) || !!saidPlace(text))) || isFixRequest(text);
-  if (state.step === 'saved' && state.ask && d.ops.qualifyFrom && !story && !fixing) {
+  // Recién preguntada la cualificación, lo que conteste es la respuesta: «solo es lista» (Sin DJ, lista) no es «se llama
+  // Lista» (Mestizo, 1-dic-2026). Solo es un arreglo si lo dice claro (el nombre, «se llama», el sitio, «corrige…»).
+  const clearFix = isFixRequest(text) || NAME_CUE.test(text) || (words <= QUICK_FIX_WORDS && !!saidPlace(text));
+  if (state.step === 'saved' && state.ask && d.ops.qualifyFrom && !story && !clearFix) {
     if (short(text) && new RegExp(`^(luego|m[aá]s tarde|ahora no|no|despu[eé]s|later|not now|depois|mais tarde|나중에)${END}`, 'iu').test(text)) {
       return withHeard({ state: { step: 'saved', at, saved: state.saved }, replies: [say(T.qualLater(state.ask.name))] });
     }
