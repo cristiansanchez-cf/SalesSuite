@@ -294,6 +294,21 @@ describe('la conversación', () => {
     expect(r.replies[0].text).toContain('Marcado en *Mestizo Valencia*: DJ: Sin DJ (lista)');
     expect(searched).toEqual([]);
   });
+  test('Oquea: un audio reenviado que no es de ningún cliente → «Es para Cofundo» o «No es de ninguna», sin cancelar', async () => {
+    const { ops, applied } = fakeOps();
+    const a = await run(ops, { kind: 'audio', forwarded: true, text: 'Me gustaría pinchar en el importe facturado y ver el desglose por casa, y sacar un PDF' });
+    expect(a.state.step).toBe('forward');
+    const ask = a.replies.at(-1)!;
+    expect(ask.text).toContain('¿De qué empresa es esta conversación?');
+    expect(ask.buttons?.map((b) => b.id)).toEqual(['fwd-feedback', 'fwd-none']);
+    const b = await run(ops, { kind: 'button', id: 'fwd-feedback' }, a.state);
+    expect(b.state.step).toBe('idle');
+    expect(b.replies[0].text).toContain('equipo de Cofundo');
+    const c = await run(ops, { kind: 'button', id: 'fwd-none' }, a.state);
+    expect(c.replies[0].text).toContain('no lo apunto en ninguna empresa');
+    expect(applied).toHaveLength(0);
+  });
+
   test('tarjeta + «Jumanji» → elegir 1: un solo resumen (no dos)', async () => {
     const nico = { name: 'Nico Jumanji', role: null, phone: '+34 617 29 55 85', email: null, instagram: null, linkedin: null, note: null };
     const { ops } = fakeOps({ split: async () => [{ ...item('Jumanji', { people: [nico] }), candidates: [cand('j1', 'Jumanji Copas', 0.7), cand('d1', 'Dj Juanki Discomóvil', 0.5)] }] });

@@ -258,6 +258,7 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
   const state: State = prev.step !== 'idle' && d.now.getTime() - Date.parse(prev.at) > ttl ? { step: 'idle' } : prev;
   const idle: State = { step: 'idle' };
   const say = (text: string, buttons?: Reply['buttons']): Reply => ({ text, ...(buttons ? { buttons } : {}) });
+  const fwdButtons: Reply['buttons'] = [{ id: 'fwd-feedback', title: T.fwdFeedbackBtn }, { id: 'fwd-none', title: T.fwdNoneBtn }];
 
   /** El resumen de lo que se va a guardar, con sus botones. */
   const confirm = (pending: Pending[], from: { source?: string; forward?: { texts: string[]; channel?: string } } = {}): FlowResult => {
@@ -464,6 +465,10 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
   };
   // ---- Botones
   if (msg.kind === 'button') {
+    // Lo reenviado no es de ningún cliente (Oquea, 2-dic-2026: tres audios de sugerencias para la app que acababan en
+    // «cancelar»): o es para Cofundo (queda como sugerencia en Aprendizaje) o no se apunta en nada.
+    if (state.step === 'forward' && msg.id === 'fwd-feedback') return { state: idle, replies: [say(T.fwdFeedback)] };
+    if (state.step === 'forward' && msg.id === 'fwd-none') return { state: idle, replies: [say(T.fwdNone)] };
     if (state.step === 'confirm' && msg.id === 'save') return save(state.pending);
     if (state.step === 'edit-confirm' && msg.id === 'save') return saveEdits(state.items);
     if (state.step === 'edit-confirm' && msg.id === 'change') return { state: { step: 'edit-amend', at, source: state.source }, replies: [say(T.askChange)] };
@@ -494,7 +499,7 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     if (state.step === 'context') return { state: { step: 'forward', at, texts: msg.lines, channel: msg.channel, intro: state.intro }, replies: [read, say(T.joining)] };
     const q = msg.caption || msg.contact;
     if (q) { const r = await forwardSearch(msg.lines, q.slice(0, 160), msg.channel); return { ...r, replies: [read, ...r.replies] }; }
-    return { state: { step: 'forward', at, texts: msg.lines, channel: msg.channel }, replies: [read, say(T.forwardedAsk)] };
+    return { state: { step: 'forward', at, texts: msg.lines, channel: msg.channel }, replies: [read, say(T.forwardedAsk, fwdButtons)] };
   }
   if (msg.kind === 'audio' && !msg.text) return { state, replies: [say(T.noAudio)] };
   const text = (msg.text ?? '').trim().slice(0, 12000);
@@ -509,7 +514,7 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     if (state.step === 'context') return { state: { step: 'forward', at, texts: [said], intro: state.intro }, replies: [...heard, say(T.joining)] };
     // Con el resumen delante (o tras «Cambiar», o eligiendo la empresa): se suma a lo que contó.
     if ((state.step === 'confirm' || state.step === 'amend' || state.step === 'pick' || state.step === 'place') && state.source) return withHeard(await note(`${state.source}\n\n${said}`, state.pending));
-    return { state: { step: 'forward', at, texts: [said] }, replies: [...heard, say(T.forwardedAsk)] };
+    return { state: { step: 'forward', at, texts: [said] }, replies: [...heard, say(T.forwardedAsk, fwdButtons)] };
   }
   // ---- «¿Qué tengo para hoy?»: la agenda (si hoy no hay nada, la semana). No cambia lo que estuviera a medias.
   if (!(msg.kind === 'text' && msg.forwarded) && d.ops.agenda && text.length <= 60 && AGENDA.test(text)) {
@@ -522,7 +527,7 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
       return { state: { ...state, at, texts: [...state.texts, text].slice(-MAX_FORWARDED) }, replies: [] };
     }
     if (state.step === 'context') return { state: { step: 'forward', at, texts: [text], intro: state.intro }, replies: [say(T.joining)] };
-    return { state: { step: 'forward', at, texts: [text] }, replies: [say(T.forwardedAsk)] };
+    return { state: { step: 'forward', at, texts: [text] }, replies: [say(T.forwardedAsk, fwdButtons)] };
   }
   // Con lo que contó delante: los reenviados o las capturas, junto con eso, cuando dice «listo» (o cuenta algo más).
   if (state.step === 'forward' && state.intro) {

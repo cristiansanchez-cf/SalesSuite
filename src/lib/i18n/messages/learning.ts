@@ -15,7 +15,7 @@ const es = {
   metrics: {
     people: 'Personas', conversations: 'Conversaciones', messagesIn: 'Mensajes suyos', audios: 'Audios', audiosNotHeard: 'Audios no entendidos', forwarded: 'Reenviados',
     screenshots: 'Capturas', saved: 'Guardados', changes: '«Cambiar»', cancelled: 'Cancelados', companyPicks: 'Elegir empresa', agenda: '«¿Qué tengo hoy?»',
-    mcpCalls: 'Usos por MCP', errors: 'Errores', reminders: 'Recordatorios',
+    mcpCalls: 'Usos por MCP', errors: 'Errores', reminders: 'Recordatorios', feedback: 'Sugerencias para Cofundo',
   } as Record<string, string>,
   history: 'Revisiones anteriores', convos: 'Conversaciones', days: (n: number) => `Últimos ${n} días`, everyone: 'Todo el equipo',
   empty: 'No hay conversaciones en estos días.', person: 'Persona', you: 'Persona', bot: 'Asistente', mcp: 'MCP', error: 'Error',
@@ -39,7 +39,7 @@ export const learningMessages = defineMessages({
     metrics: {
       people: 'People', conversations: 'Conversations', messagesIn: 'Their messages', audios: 'Voice notes', audiosNotHeard: 'Voice notes not understood', forwarded: 'Forwarded',
       screenshots: 'Screenshots', saved: 'Saved', changes: '«Change»', cancelled: 'Cancelled', companyPicks: 'Company picks', agenda: '«What do I have today?»',
-      mcpCalls: 'MCP calls', errors: 'Errors', reminders: 'Reminders',
+      mcpCalls: 'MCP calls', errors: 'Errors', reminders: 'Reminders', feedback: 'Suggestions for Cofundo',
     },
     history: 'Earlier reviews', convos: 'Conversations', days: (n) => `Last ${n} days`, everyone: 'Whole team',
     empty: 'No conversations in these days.', person: 'Person', you: 'Person', bot: 'Assistant', mcp: 'MCP', error: 'Error',
@@ -60,7 +60,7 @@ export const learningMessages = defineMessages({
     metrics: {
       people: 'Pessoas', conversations: 'Conversas', messagesIn: 'Mensagens deles', audios: 'Áudios', audiosNotHeard: 'Áudios não percebidos', forwarded: 'Reencaminhados',
       screenshots: 'Capturas', saved: 'Guardados', changes: '«Alterar»', cancelled: 'Cancelados', companyPicks: 'Escolher empresa', agenda: '«O que tenho hoje?»',
-      mcpCalls: 'Usos por MCP', errors: 'Erros', reminders: 'Lembretes',
+      mcpCalls: 'Usos por MCP', errors: 'Erros', reminders: 'Lembretes', feedback: 'Sugestões para a Cofundo',
     },
     history: 'Revisões anteriores', convos: 'Conversas', days: (n) => `Últimos ${n} dias`, everyone: 'Toda a equipa',
     empty: 'Não há conversas nestes dias.', person: 'Pessoa', you: 'Pessoa', bot: 'Assistente', mcp: 'MCP', error: 'Erro',
@@ -81,7 +81,7 @@ export const learningMessages = defineMessages({
     metrics: {
       people: '사람', conversations: '대화', messagesIn: '보낸 메시지', audios: '음성', audiosNotHeard: '이해 못한 음성', forwarded: '전달',
       screenshots: '캡처', saved: '저장', changes: '«변경»', cancelled: '취소', companyPicks: '회사 선택', agenda: '«오늘 뭐 있어?»',
-      mcpCalls: 'MCP 사용', errors: '오류', reminders: '알림',
+      mcpCalls: 'MCP 사용', errors: '오류', reminders: '알림', feedback: 'Cofundo 제안',
     },
     history: '이전 검토', convos: '대화', days: (n) => `최근 ${n}일`, everyone: '팀 전체',
     empty: '이 기간에 대화가 없습니다.', person: '사람', you: '사람', bot: '어시스턴트', mcp: 'MCP', error: '오류',

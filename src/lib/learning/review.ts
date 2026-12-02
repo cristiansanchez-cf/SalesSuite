@@ -52,6 +52,8 @@ export function metricsOf(logs: LogEntry[], convs: Conversation[]) {
     mcpCalls: count((x) => x.dir === 'mcp'),
     errors: count((x) => x.dir === 'error'),
     reminders: count((x) => x.kind === 'template'),
+    // Lo reenviado que no era de un cliente y marcaron «Es para Cofundo».
+    feedback: ins.filter((x) => x.kind === 'button' && x.text === 'fwd-feedback').length,
   };
 }
 export type Metrics = ReturnType<typeof metricsOf>;
