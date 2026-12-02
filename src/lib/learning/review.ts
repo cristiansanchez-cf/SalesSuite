@@ -66,12 +66,35 @@ export function transcript(convs: Conversation[], max = MAX_CHARS): string {
       if (e.dir === 'in') return `[${t}] PERSONA (${e.kind}${e.meta?.transcribed === false ? ', audio no entendido' : ''}; estado ${e.step ?? '?'}→${String(e.meta?.after ?? '?')}): ${clip(e.text)}`;
       if (e.dir === 'out') return `[${t}] ASISTENTE${e.kind === 'template' ? ' (plantilla)' : ''}: ${clip(e.text)}${Array.isArray(e.meta?.buttons) ? ` [botones: ${(e.meta.buttons as string[]).join(' / ')}]` : ''}`;
       if (e.dir === 'mcp') return `[${t}] MCP ${e.kind}(${clip(e.text, 400)}) → ${clip(String(e.meta?.result ?? ''), 500)}`;
-      return `[${t}] ERROR (${e.kind}): ${clip(e.text, 400)}${e.meta?.result ? ` → ${clip(String(e.meta.result), 300)}` : ''}`;
+      return `[${t}] ERROR (${e.kind}): ${clip(e.text, 400)}${e.meta?.result ? ` → ${clip(String(e.meta.result), 300)}` : ''}${e.meta?.cause ? ` [causa: ${clip(String(e.meta.cause), 300)}]` : ''}`;
     })].join('\n'));
   const out: string[] = [];
   let size = 0;
   for (const b of blocks.reverse()) { if (size + b.length > max) break; out.unshift(b); size += b.length + 2; }
   return out.join('\n\n');
+}
+
+/**
+ * Todo en un archivo de texto (Plataforma → Aprendizaje → «Descargar»): la última revisión, las cifras y las
+ * conversaciones enteras del periodo, para pasárselo a quien lo vaya a arreglar.
+ */
+export function exportText(o: { logs: LogEntry[]; review: { periodFrom: string; periodTo: string; report: ReviewReport | null; error: string | null } | null; from: string; to: string }): string {
+  const convs = conversations(o.logs);
+  const lines = [`# Aprendizaje · conversaciones del ${hhmm(o.from)} al ${hhmm(o.to)}`, '', `## Cifras`, JSON.stringify(metricsOf(o.logs, convs), null, 2), ''];
+  if (o.review) {
+    lines.push(`## Última revisión (${hhmm(o.review.periodFrom)} → ${hhmm(o.review.periodTo)})`);
+    if (o.review.error) lines.push(`Falló: ${o.review.error}`);
+    const r = o.review.report;
+    if (r) {
+      lines.push(r.summary, '');
+      for (const f of r.findings) {
+        lines.push(`### [${f.severity}] ${f.title} (${f.kind}; ${f.times} veces, ${f.people} personas)`, f.what, ...f.examples.map((x) => `> ${x.who}: ${x.quote}`), `Causa: ${f.cause}`, `Propuesta: ${f.proposal}`, '');
+      }
+    }
+    lines.push('');
+  }
+  lines.push('## Conversaciones', '', transcript(convs, 5_000_000));
+  return lines.join('\n');
 }
 
 export interface ReviewAi { review(text: string, metrics: Metrics): Promise<{ report: ReviewReport; model: string }> }

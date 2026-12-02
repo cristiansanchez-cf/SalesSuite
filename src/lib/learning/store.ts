@@ -21,7 +21,8 @@ export interface Finding {
 export interface ReviewReport { summary: string; findings: Finding[]; usage: string[] }
 export interface LearningStore {
   add(rows: LogRow[]): Promise<void>;
-  list(o: { from: string; to?: string; userId?: string; limit: number }): Promise<LogEntry[]>;
+  /** `tenantId`: solo los de ese espacio (para descargarlo por espacio). */
+  list(o: { from: string; to?: string; userId?: string; tenantId?: string; limit: number }): Promise<LogEntry[]>;
   people(from: string): Promise<Array<{ userId: string; name: string | null; messages: number }>>;
   saveReview(r: Omit<Review, 'id' | 'createdAt'>): Promise<string>;
   reviews(limit: number): Promise<Review[]>;
@@ -49,7 +50,7 @@ export function demoLearningStore(): LearningStore {
       for (const r of rows.map(clean)) m().logs.push({ id: crypto.randomUUID(), at: r.at ?? new Date().toISOString(), tenantId: r.tenantId, userId: r.userId, dir: r.dir, kind: r.kind, text: r.text, step: r.step ?? null, meta: r.meta ?? {}, userName: r.userId ? m().names.get(r.userId) ?? null : null, tenantName: null });
     },
     async list(o) {
-      return m().logs.filter((x) => x.at >= o.from && (!o.to || x.at <= o.to) && (!o.userId || x.userId === o.userId)).sort((a, b) => a.at.localeCompare(b.at)).slice(-o.limit);
+      return m().logs.filter((x) => x.at >= o.from && (!o.to || x.at <= o.to) && (!o.userId || x.userId === o.userId) && (!o.tenantId || x.tenantId === o.tenantId)).sort((a, b) => a.at.localeCompare(b.at)).slice(-o.limit);
     },
     async people(from) {
       const by = new Map<string, number>();
@@ -99,6 +100,7 @@ export function learningStore(): LearningStore | null {
       let q = sb.from('assistant_log').select('*').gte('at', o.from).order('at', { ascending: false }).limit(o.limit);
       if (o.to) q = q.lte('at', o.to);
       if (o.userId) q = q.eq('user_id', o.userId);
+      if (o.tenantId) q = q.eq('tenant_id', o.tenantId);
       const r = await q;
       if (r.error) throw new Error(r.error.message);
       const rows = ((r.data ?? []) as Row[]).reverse();

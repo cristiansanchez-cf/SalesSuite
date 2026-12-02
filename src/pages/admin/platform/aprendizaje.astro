@@ -51,6 +51,13 @@ if (store) {
 }
 const shown = (pickId ? reviews.find((r) => r.id === pickId) : null) ?? reviews[0] ?? null;
 const convs = conversations(logs).reverse();
+// Los espacios con mensajes en estos días (para descargar uno solo), con cuántos mensajes.
+const spaces = [...logs.reduce((acc, x) => {
+  if (!x.tenantId) return acc;
+  const e = acc.get(x.tenantId) ?? { id: x.tenantId, name: x.tenantName ?? x.tenantId.slice(0, 8), n: 0 };
+  e.n++; acc.set(x.tenantId, e); return acc;
+}, new Map<string, { id: string; name: string; n: number }>()).values()].sort((a, b) => b.n - a.n);
+const dl = (t: string | null) => `/admin/platform/aprendizaje/descargar?d=${days}${who ? `&u=${encodeURIComponent(who)}` : ''}${t ? `&t=${t}` : ''}`;
 const metricKeys = ['people', 'conversations', 'messagesIn', 'audios', 'saved', 'changes', 'cancelled', 'audiosNotHeard', 'forwarded', 'screenshots', 'companyPicks', 'agenda', 'mcpCalls', 'reminders', 'errors'];
 const sevClass: Record<string, string> = { high: 'co-row--attention', medium: '', low: '' };
 const href = (o: { d?: number; u?: string | null; r?: string | null }) => {
@@ -90,6 +97,13 @@ const href = (o: { d?: number; u?: string | null; r?: string | null }) => {
             <button class="co-btn co-btn--primary" type="submit" data-testid="learning-run"><Icon name="sparkles" size={16} />{m.runNow}</button>
             <span class="co-meta ml-2" data-running hidden>{m.running}</span>
           </form>
+        </div>
+
+        {/* Descargar para pasárselo a quien lo arregle: todo o un espacio (que no sea un tocho), los días que se ven. */}
+        <div class="flex flex-wrap items-center gap-2" data-testid="learning-download">
+          <span class="co-meta flex items-center gap-1"><Icon name="download" size={14} />{m.download(days)} · {m.downloadBy}</span>
+          {spaces.map((x) => <a class="co-chip" href={dl(x.id)} download data-testid="learning-download-space">{x.name} · {x.n}</a>)}
+          <a class="co-chip" href={dl(null)} download data-testid="learning-download-all">{m.downloadAll}</a>
         </div>
 
         {!shown && <p class="co-meta" data-testid="learning-no-reviews">{m.noReviews}</p>}

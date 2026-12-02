@@ -94,3 +94,27 @@ describe('el asistente guarda cada mensaje', () => {
     expect(sent.join('\n')).toContain(logs.find((x) => x.dir === 'out')!.text.slice(0, 40));
   });
 });
+
+describe('descargar (Plataforma → Aprendizaje)', () => {
+  beforeEach(() => resetDemoLearning());
+  test('por espacio: solo los suyos; con la revisión, las cifras y las conversaciones enteras', async () => {
+    const { exportText } = await import('./review');
+    const s = demoLearningStore();
+    const OTHER = '00000000-0000-4000-8000-0000000000aa';
+    await s.add([
+      { tenantId: T, userId: U1, dir: 'in', kind: 'text', text: 'He ido a Mestizo, no tiene DJ, solo lista', step: 'saved', meta: { after: 'edit-pick' }, at: '2026-12-01T15:53:00Z' },
+      { tenantId: T, userId: U1, dir: 'out', kind: 'text', text: '¿Cuál es «lista»?', at: '2026-12-01T15:53:05Z' },
+      { tenantId: OTHER, userId: U1, dir: 'error', kind: 'buscar_empresas', text: '{"texto":"club"}', meta: { result: 'Algo ha fallado', cause: 'statement timeout' }, at: '2026-12-01T16:00:00Z' },
+    ]);
+    const mine = await s.list({ from: '2026-11-30T00:00:00Z', tenantId: T, limit: 100 });
+    expect(mine).toHaveLength(2);
+    const text = exportText({ logs: mine, review: { periodFrom: '2026-11-23T06:00:00Z', periodTo: '2026-11-27T06:00:00Z', report: null, error: '400 tool_choice' }, from: '2026-11-30T00:00:00Z', to: '2026-12-02T00:00:00Z' });
+    expect(text).toContain('## Cifras');
+    expect(text).toContain('Falló: 400 tool_choice');
+    expect(text).toContain('PERSONA (text; estado saved→edit-pick): He ido a Mestizo, no tiene DJ, solo lista');
+    expect(text).toContain('ASISTENTE: ¿Cuál es «lista»?');
+    expect(text).not.toContain('buscar_empresas');
+    const all = exportText({ logs: await s.list({ from: '2026-11-30T00:00:00Z', limit: 100 }), review: null, from: '2026-11-30T00:00:00Z', to: '2026-12-02T00:00:00Z' });
+    expect(all).toContain('[causa: statement timeout]');
+  });
+});
