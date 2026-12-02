@@ -1,6 +1,9 @@
 /** Lo que dice el asistente de WhatsApp (docs/ASSISTANT.md), en el idioma de cada persona. WhatsApp: *negrita*. */
 import { defineMessages } from '../i18n/core';
-import type { AgendaItem } from './flow';
+import type { AgendaItem, Brief } from './flow';
+
+/** Corta en palabra entera con «…» (una nota larga en una línea). */
+const clipWords = (t: string, max: number) => { const x = t.replace(/\s+/g, ' ').trim(); if (x.length <= max) return x; const c = x.slice(0, max - 1); const sp = c.lastIndexOf(' '); return `${sp > max / 2 ? c.slice(0, sp) : c}…`; };
 
 interface Why { bucket: 'cooling' | 'overdue' | 'today'; cooling: number | null; last: { outcome: string; at: string } | null }
 interface Prop { name: string; contact: string | null; why: string; step: string | null; draft: string | null }
@@ -94,6 +97,16 @@ const es = {
   fwdFeedbackBtn: 'Es para Cofundo', fwdNoneBtn: 'No es de ninguna',
   fwdFeedback: '¡Gracias! 🙌 Se lo paso tal cual al equipo de Cofundo como sugerencia. No lo apunto en ninguna empresa.',
   fwdNone: 'Vale, no lo apunto en ninguna empresa.',
+  brief: (b: Brief) => {
+    const day = (iso: string) => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }).format(new Date(iso));
+    const ch: Record<string, string> = { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: 'Llamada', email: 'Email', visit: 'Visita', meeting: 'Reunión', other: 'Otro' };
+    const out: Record<string, string> = { no_reply: 'sin respuesta', replied: 'contestó', interested: 'interesado', not_interested: 'no interesado', meeting: 'cita conseguida', note: 'nota' };
+    const lines = b.last.map((x) => `• ${day(x.at)} · ${ch[x.channel] ?? x.channel} · ${out[x.outcome] ?? x.outcome}${x.note ? `: ${clipWords(x.note, 220)}` : ''}`);
+    return [`*${b.name}*${b.discarded ? ' (descartada)' : ''}`, lines.length ? lines.join('\n') : 'Aún no hay nada apuntado.',
+      b.next ? `Próximo paso: ${b.next.step ?? 'seguir'}${b.next.at ? ` (${day(b.next.at)})` : ''}` : 'Sin próximo paso.'].join('\n\n');
+  },
+  briefWhich: (q: string, names: string[]) => `¿Cuál de estas es «${q}»? ${names.join(' · ')}. Pregúntamelo con el nombre como está.`,
+  briefNone: (q: string) => `No encuentro «${q}» en el CRM.`,
   mergeHow: (name: string) => `Juntar fichas repetidas se hace en el CRM, para no perder datos: en Empresas, busca ${name ? `«${name}»` : 'la empresa'}, marca las que son la misma y pulsa «Unir». Allí eliges qué se queda de cada una.`,
   channels: { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: 'Llamada', email: 'Email', visit: 'Visita', meeting: 'Reunión', other: 'Otro' } as Record<string, string>,
   why: (w: Why) => w.bucket === 'cooling' ? `Contestó hace ${w.cooling ?? 3} días y no le hemos vuelto a escribir.` : w.bucket === 'overdue' ? 'El seguimiento está vencido.' : 'Hoy toca el seguimiento.',
@@ -202,6 +215,16 @@ export const assistantMessages = defineMessages({
     fwdFeedbackBtn: 'It is for Cofundo', fwdNoneBtn: 'Not a company',
     fwdFeedback: 'Thanks! 🙌 I will pass it on as is to the Cofundo team as a suggestion. I will not log it on any company.',
     fwdNone: 'OK, I will not log it on any company.',
+    brief: (b) => {
+      const day = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }).format(new Date(iso));
+      const ch: Record<string, string> = { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: 'Call', email: 'Email', visit: 'Visit', meeting: 'Meeting', other: 'Other' };
+      const out: Record<string, string> = { no_reply: 'no reply', replied: 'replied', interested: 'interested', not_interested: 'not interested', meeting: 'meeting booked', note: 'note' };
+      const lines = b.last.map((x) => `• ${day(x.at)} · ${ch[x.channel] ?? x.channel} · ${out[x.outcome] ?? x.outcome}${x.note ? `: ${clipWords(x.note, 220)}` : ''}`);
+      return [`*${b.name}*${b.discarded ? ' (discarded)' : ''}`, lines.length ? lines.join('\n') : 'Nothing logged yet.',
+        b.next ? `Next step: ${b.next.step ?? 'follow up'}${b.next.at ? ` (${day(b.next.at)})` : ''}` : 'No next step.'].join('\n\n');
+    },
+    briefWhich: (q, names) => `Which of these is «${q}»? ${names.join(' · ')}. Ask me again with the name as it is.`,
+    briefNone: (q) => `I cannot find «${q}» in the CRM.`,
     mergeHow: (name: string) => `Merging duplicate records is done in the CRM, so nothing is lost: in Companies, search ${name ? `«${name}»` : 'the company'}, tick the ones that are the same and press «Merge». There you choose what stays from each.`,
     channels: { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: 'Call', email: 'Email', visit: 'Visit', meeting: 'Meeting', other: 'Other' },
     why: (w) => w.bucket === 'cooling' ? `They replied ${w.cooling ?? 3} days ago and we have not written back.` : w.bucket === 'overdue' ? 'The follow-up is overdue.' : 'The follow-up is due today.',
@@ -306,6 +329,16 @@ export const assistantMessages = defineMessages({
     fwdFeedbackBtn: 'É para a Cofundo', fwdNoneBtn: 'Não é de nenhuma',
     fwdFeedback: 'Obrigado! 🙌 Passo-o tal qual à equipa da Cofundo como sugestão. Não o registo em nenhuma empresa.',
     fwdNone: 'Está bem, não o registo em nenhuma empresa.',
+    brief: (b) => {
+      const day = (iso: string) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' }).format(new Date(iso));
+      const ch: Record<string, string> = { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: 'Chamada', email: 'Email', visit: 'Visita', meeting: 'Reunião', other: 'Outro' };
+      const out: Record<string, string> = { no_reply: 'sem resposta', replied: 'respondeu', interested: 'interessado', not_interested: 'sem interesse', meeting: 'reunião marcada', note: 'nota' };
+      const lines = b.last.map((x) => `• ${day(x.at)} · ${ch[x.channel] ?? x.channel} · ${out[x.outcome] ?? x.outcome}${x.note ? `: ${clipWords(x.note, 220)}` : ''}`);
+      return [`*${b.name}*${b.discarded ? ' (descartada)' : ''}`, lines.length ? lines.join('\n') : 'Ainda não há nada registado.',
+        b.next ? `Próximo passo: ${b.next.step ?? 'acompanhar'}${b.next.at ? ` (${day(b.next.at)})` : ''}` : 'Sem próximo passo.'].join('\n\n');
+    },
+    briefWhich: (q, names) => `Qual destas é «${q}»? ${names.join(' · ')}. Pergunte-me com o nome tal como está.`,
+    briefNone: (q) => `Não encontro «${q}» no CRM.`,
     mergeHow: (name: string) => `Juntar fichas repetidas faz-se no CRM, para não perder dados: em Empresas, procure ${name ? `«${name}»` : 'a empresa'}, marque as que são a mesma e carregue em «Unir». Aí escolhe o que fica de cada uma.`,
     channels: { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: 'Chamada', email: 'Email', visit: 'Visita', meeting: 'Reunião', other: 'Outro' },
     why: (w) => w.bucket === 'cooling' ? `Respondeu há ${w.cooling ?? 3} dias e ainda não voltámos a escrever.` : w.bucket === 'overdue' ? 'O seguimento está atrasado.' : 'Hoje toca o seguimento.',
@@ -410,6 +443,16 @@ export const assistantMessages = defineMessages({
     fwdFeedbackBtn: 'Cofundo에 전달', fwdNoneBtn: '회사와 무관',
     fwdFeedback: '감사합니다! 🙌 Cofundo 팀에 제안으로 그대로 전달할게요. 어떤 회사에도 기록하지 않습니다.',
     fwdNone: '알겠어요, 어떤 회사에도 기록하지 않을게요.',
+    brief: (b) => {
+      const day = (iso: string) => new Intl.DateTimeFormat('ko-KR', { month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }).format(new Date(iso));
+      const ch: Record<string, string> = { instagram: 'Instagram', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', phone: '전화', email: '이메일', visit: '방문', meeting: '미팅', other: '기타' };
+      const out: Record<string, string> = { no_reply: '무응답', replied: '답장', interested: '관심', not_interested: '관심 없음', meeting: '미팅 확정', note: '메모' };
+      const lines = b.last.map((x) => `• ${day(x.at)} · ${ch[x.channel] ?? x.channel} · ${out[x.outcome] ?? x.outcome}${x.note ? `: ${clipWords(x.note, 220)}` : ''}`);
+      return [`*${b.name}*${b.discarded ? ' (제외됨)' : ''}`, lines.length ? lines.join('\n') : '아직 기록이 없습니다.',
+        b.next ? `다음 단계: ${b.next.step ?? '후속 연락'}${b.next.at ? ` (${day(b.next.at)})` : ''}` : '다음 단계 없음.'].join('\n\n');
+    },
+    briefWhich: (q, names) => `«${q}»은(는) 어느 것인가요? ${names.join(' · ')}. 등록된 이름으로 다시 물어봐 주세요.`,
+    briefNone: (q) => `CRM에서 «${q}»을(를) 찾을 수 없습니다.`,
     mergeHow: (name: string) => `중복 기록 합치기는 데이터를 잃지 않도록 CRM에서 합니다: 회사 목록에서 ${name ? `«${name}»` : '회사'}을(를) 검색해 같은 것들을 선택하고 «합치기»를 누르세요. 거기서 각각 무엇을 남길지 고릅니다.`,
     channels: { instagram: '인스타그램', linkedin: '링크드인', whatsapp: 'WhatsApp', phone: '전화', email: '이메일', visit: '방문', meeting: '미팅', other: '기타' },
     why: (w) => w.bucket === 'cooling' ? `${w.cooling ?? 3}일 전에 답장했는데 아직 다시 연락하지 않았어요.` : w.bucket === 'overdue' ? '후속 연락이 늦었어요.' : '오늘 후속 연락할 차례예요.',

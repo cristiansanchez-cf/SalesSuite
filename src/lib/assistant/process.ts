@@ -124,6 +124,11 @@ export function opsFor(admin: AdminContext, o: { drafter?: Drafter | null; local
       const next = await admin.crm.logActivity(accountId, { channel: 'whatsapp', outcome: 'no_reply', note: 'Mensaje de seguimiento (recordatorio del asistente de WhatsApp)' });
       return { name: account.name, nextAt: next?.at ? new Date(next.at).toISOString() : null };
     },
+    async brief(accountId) {
+      const [{ account }, tl] = await Promise.all([admin.accounts.get(accountId), admin.crm.timeline(accountId)]);
+      return { name: account.name, discarded: !!account.discardedAt, next: tl.next ? { step: tl.next.step, at: tl.next.at } : null,
+        last: tl.items.slice(0, 3).map((i) => ({ at: i.happenedAt, channel: i.channel, outcome: i.outcome, note: i.note })) };
+    },
     async agenda() {
       const { agendaOf } = await import('./reminders');
       return agendaOf(await admin.crm.today({ week: true }));

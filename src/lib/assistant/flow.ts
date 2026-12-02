@@ -52,9 +52,14 @@ export interface AssistantOps {
   leadNo?(leadId: string): Promise<{ name: string }>;
   /** «¿Qué tengo para hoy?»: lo de hoy (y de esta semana), lo mismo que lo_de_hoy del MCP. */
   agenda?(): Promise<AgendaItem[]>;
+  /** «¿Qué es lo último de X?»: lo último que pasó, el próximo paso y si está descartada. */
+  brief?(accountId: string): Promise<Brief>;
 }
 export interface AgendaItem { name: string; bucket: 'cooling' | 'overdue' | 'today' | 'tomorrow' | 'week'; cooling: number | null; step: string | null; at: string | null; contact: string | null }
 /** Preguntar qué toca (no es algo que apuntar). Corto y con forma de pregunta o de orden. */
+export interface Brief { name: string; discarded: boolean; next: { step: string | null; at: string | null } | null; last: Array<{ at: string; channel: string; outcome: string; note: string | null }> }
+/** «¿Qué es lo último de Soria Natural?», «¿cómo va X?», «¿qué sabemos de X?» (Teresa, 1-dic-2026: «No he sacado nada…»). */
+const BRIEF = /^[¿¡\s]*(?:(?:y\s+)?qu[eé]\s+(?:es|hay|sabemos|tenemos|ha\s+pasado)\s+(?:lo\s+[uú]ltimo\s+|de\s+nuevo\s+)?(?:de|con|sobre)|(?:c[oó]mo|qu[eé]\s+tal)\s+(?:va|vamos|est[aá]|anda|van)(?:\s+(?:con|lo\s+de))?|lo\s+[uú]ltimo\s+(?:de|con|sobre)|en\s+qu[eé]\s+(?:punto|quedamos)\s+(?:con|de|est[aá])|what(?:'s|\s+is)\s+(?:the\s+)?latest\s+(?:on|with)|how\s+is)\s+(.{2,80}?)[\s?!.]*$/iu;
 const AGENDA = /^[¿¡\s]*(?:(?:y\s+)?(?:qu[eé]|que)\s+(?:tengo|me\s+toca|toca|hay|tenemos)(?:\s+(?:que\s+hacer\s+)?(?:para\s+)?(?:hoy|mañana|esta\s+semana|pendiente|de\s+hoy))?|(?:mi|la)\s+agenda(?:\s+de\s+hoy)?|lo\s+de\s+hoy|pendientes(?:\s+de\s+hoy)?|agenda|what(?:'s|\s+is|\s+do\s+i\s+have)\s+(?:on\s+|for\s+)?(?:today|this\s+week)|my\s+(?:agenda|day)|o\s+que\s+(?:tenho|há)(?:\s+(?:para\s+)?(?:hoje|esta\s+semana))?|오늘\s*(?:뭐|일정|할\s*일)[^\n]{0,10})[\s?!.]*$/iu;
 /** Una empresa del recordatorio de la mañana (lo de «Hoy»), con lo justo para proponer el mensaje. */
 export interface ReminderItem {
@@ -536,6 +541,13 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     return { state: { step: 'forward', at, texts: [said] }, replies: [...heard, say(T.forwardedAsk, fwdButtons)] };
   }
   // ---- «¿Qué tengo para hoy?»: la agenda (si hoy no hay nada, la semana). No cambia lo que estuviera a medias.
+  const askedAbout = !(msg.kind === 'text' && msg.forwarded) && d.ops.brief && text.length <= 120 ? BRIEF.exec(text)?.[1]?.trim() : null;
+  if (askedAbout && d.ops.brief) {
+    const c = await d.ops.search(askedAbout).catch(() => [] as Candidate[]);
+    const hit = strong(c) ? c[0]! : c.find((x) => normName(x.name) === normName(askedAbout)) ?? null;
+    if (hit) { try { return withHeard({ state, replies: [say(T.brief(await d.ops.brief(hit.id)))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); } }
+    return withHeard({ state, replies: [say(c.length ? T.briefWhich(askedAbout, c.slice(0, 4).map((x) => x.name)) : T.briefNone(askedAbout))] });
+  }
   if (!(msg.kind === 'text' && msg.forwarded) && d.ops.agenda && text.length <= 60 && AGENDA.test(text)) {
     try { return withHeard({ state, replies: [say(T.agenda(await d.ops.agenda()))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); }
   }

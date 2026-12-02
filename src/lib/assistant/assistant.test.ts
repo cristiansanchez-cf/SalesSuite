@@ -352,6 +352,26 @@ describe('la conversación', () => {
     expect(c.replies[0].text).not.toContain('Juntar fichas');
   });
 
+  test('Teresa: «Qué es lo último de Soria natural» contesta con lo último y el próximo paso (no «No he sacado nada»)', async () => {
+    const split: string[] = [];
+    const { ops } = fakeOps({
+      split: async (t) => { split.push(t); return []; },
+      search: async (q) => (/soria/i.test(q) ? [cand('s1', 'Soria Natural', 1)] : /nutri/i.test(q) ? [cand('n1', 'Nutri Uno', 0.7), cand('n2', 'Nutri Dos', 0.7)] : []),
+      brief: async () => ({ name: 'Soria Natural', discarded: false, next: { step: 'Videollamada para el feedback', at: '2026-12-10T09:00:00Z' },
+        last: [{ at: '2026-12-01T10:51:00Z', channel: 'whatsapp', outcome: 'meeting', note: 'Ángel propuso el jueves de la semana que viene para la videollamada' }] }),
+    });
+    const r = await run(ops, { kind: 'text', text: 'Qué es lo último de Soria natural' });
+    expect(r.replies[0].text).toContain('*Soria Natural*');
+    expect(r.replies[0].text).toContain('WhatsApp · cita conseguida: Ángel propuso');
+    expect(r.replies[0].text).toContain('Próximo paso: Videollamada para el feedback (10 dic');
+    expect(split).toEqual([]);
+    expect((await run(ops, { kind: 'text', text: '¿Cómo va Nutri?' })).replies[0].text).toContain('¿Cuál de estas es «Nutri»? Nutri Uno · Nutri Dos');
+    expect((await run(ops, { kind: 'text', text: '¿Cómo va Pepito?' })).replies[0].text).toContain('No encuentro «Pepito»');
+    // Lo que no es una pregunta sigue siendo algo que apuntar.
+    await run(ops, { kind: 'text', text: 'Soria Natural: les ha gustado la propuesta y quieren una demo el jueves' });
+    expect(split).toHaveLength(1);
+  });
+
   test('tarjeta + «Jumanji» → elegir 1: un solo resumen (no dos)', async () => {
     const nico = { name: 'Nico Jumanji', role: null, phone: '+34 617 29 55 85', email: null, instagram: null, linkedin: null, note: null };
     const { ops } = fakeOps({ split: async () => [{ ...item('Jumanji', { people: [nico] }), candidates: [cand('j1', 'Jumanji Copas', 0.7), cand('d1', 'Dj Juanki Discomóvil', 0.5)] }] });
