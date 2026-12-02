@@ -439,8 +439,12 @@ export function nameScore(a: string, b: string): number {
   if (!x || !y) return 0;
   if (x === y) return 1;
   if (x.length >= 4 && y.length >= 4 && (x.includes(y) || y.includes(x))) return 0.85;
-  const d = lev(x, y);
-  const sim = 1 - d / Math.max(x.length, y.length);
+  // Letra a letra, sin las palabras de relleno ni las ciudades: «Mestizo Valencia» y «EGO Valencia» se parecían un 60 %
+  // solo por «Valencia» y salían como candidatas (Mestizo, 1-dic-2026).
+  const strip = (s: string) => nameKey(s).split(' ').filter((w) => !STOP.has(w)).join('');
+  const xs = strip(a), ys = strip(b);
+  const [p, q] = xs && ys ? [xs, ys] : [x, y];
+  const sim = 1 - lev(p, q) / Math.max(p.length, q.length);
   // Palabra a palabra, casi iguales («Bear Club» ~ «The Bear Irish Pub», «Ghecko» ~ «Gecko Valencia»).
   const wa = nameKey(a).split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
   const wb = nameKey(b).split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
@@ -450,7 +454,9 @@ export function nameScore(a: string, b: string): number {
   const words = hit.length ? 0.5 + 0.4 * (hit.reduce((x, y) => x + y, 0) / hit.length) * (hit.length / wa.length) : 0;
   return Math.max(sim, words);
 }
-const STOP = new Set(['the', 'bar', 'pub', 'club', 'cafe', 'disco', 'discoteca', 'sala', 'valencia', 'restaurante', 'and']);
+const STOP = new Set(['the', 'bar', 'pub', 'club', 'cafe', 'disco', 'discoteca', 'sala', 'restaurante', 'and', 'los', 'las', 'del', 'grupo',
+  // Ciudades que van pegadas al nombre («Gecko Valencia», «Nutrición Científica Barcelona»): no dicen qué empresa es.
+  'valencia', 'madrid', 'barcelona', 'sevilla', 'malaga', 'alicante', 'murcia', 'bilbao', 'zaragoza', 'granada', 'cordoba', 'cadiz', 'espana', 'spain']);
 function lev(a: string, b: string): number {
   const m = a.length, n = b.length;
   let prev = Array.from({ length: n + 1 }, (_, j) => j);

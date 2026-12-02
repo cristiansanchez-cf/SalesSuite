@@ -176,3 +176,13 @@ describe('emparejar la empresa dicha (Nutramedix, SciScreen 1-dic-2026)', () => 
     expect(many.filter((x) => x.score >= 0.9)).toHaveLength(3);
   });
 });
+
+describe('emparejar por el nombre sin contar la ciudad (Mestizo, 1-dic-2026)', () => {
+  test('«Mestizo Valencia» no se parece a «EGO Valencia» ni a «Fiesta DJ Valencia»; «Ghecko» sigue pareciéndose a «Gecko Valencia»', async () => {
+    const { matchAccounts, nameScore } = await import('./notes');
+    const valencia = ['Fiesta DJ Valencia', 'EGO Valencia', 'La Matina Valencia', 'Pub Ibiza Valencia', 'Pub UNICO Valencia'].map((name, i) => ({ id: String(i), name }));
+    expect(matchAccounts('Mestizo Valencia', valencia)).toEqual([]);
+    expect(nameScore('Ghecko', 'Gecko Valencia')).toBeGreaterThanOrEqual(0.6);
+    expect(matchAccounts('Mestizo', [{ id: 'm', name: 'Mestizo Valencia' }])[0]?.id).toBe('m');
+  });
+});
