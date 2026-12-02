@@ -274,6 +274,24 @@
       }
     },
     {
+      "key": "fidelizacion",
+      "block_type": "loyalty-pass",
+      "name": "Tarjeta de fidelidad",
+      "description": "La tarjeta de sellos en el móvil del cliente: cartel con QR, tarjeta en su Wallet, un sello por visita, aviso al pasar cerca y el premio.",
+      "default_price": null,
+      "currency": "EUR",
+      "props": {
+        "eyebrow": "Fidelización",
+        "title": "Que vuelvan: su tarjeta de sellos, en el móvil",
+        "lede": "Sin app ni cartón: la tarjeta de {company} vive en su Wallet y cada visita suma un sello.",
+        "reward": "Chupito gratis",
+        "win": "llévate un chupito gratis",
+        "stamps": 5,
+        "cardName": "Tarjeta del club",
+        "autoplay": true
+      }
+    },
+    {
       "key": "tabs-experiencias",
       "block_type": "tabs-showcase",
       "name": "Experiencias en directo",

@@ -20,7 +20,7 @@ export function stepsFor(f: Features, venue: string, price: number, dj = true): 
     { key: 'home', label: 'Llega al evento', says: `Entra en la página de ${venue}: lo que puede hacer${dj ? ', el DJ' : ''} y ${f.songs ? 'las canciones más pedidas' : 'el álbum de la noche'}.` },
     { key: 'sheet', label: '¿Qué quiere hacer?', says: 'Elige y va directo: foto o mensaje en pantalla, o subir fotos al álbum.', on: f.photos || f.messages || f.album },
     { key: 'form', label: action === 'message' ? 'Su mensaje' : 'Su foto', says: 'Su nombre y una dedicatoria. El organizador lo revisa antes de que salga.', on: !!action },
-    { key: 'pending', label: 'Pendiente', says: `Ha pagado ${price} €. Solo se cobra si se acepta; si no, se devuelve.`, on: !!action && price > 0 },
+    { key: 'pending', label: 'En la cola', says: `Espera su turno con el tiempo en pausa. Si pone más, sale antes. Solo se cobra si sale; si no, se le devuelve todo.`, on: !!action && price > 0 },
     { key: 'live', label: '¡En pantalla!', says: 'Sale en grande delante de todos. Y queda guardada en el álbum.', on: !!action },
     { key: 'album', label: 'Álbum', says: 'Todas las fotos de la noche, para todos. Las suyas, marcadas.', on: f.album },
     { key: 'songs', label: 'Pide su canción', says: 'Busca, pide y sube en la lista. Cuanta más gente la pide, antes suena.', on: f.songs },

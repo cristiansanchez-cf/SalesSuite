@@ -5,6 +5,7 @@
  * Rellena su contenedor (position: absolute); el texto de la tarjeta va encima, abajo a la izquierda.
  */
 import Phone from './phone-tour/Phone.astro';
+import Pass from './loyalty-pass/Pass.astro';
 import ScreenMini from './live-screen/ScreenMini.astro';
 import AppScreen from './app-steps/Screen.astro';
 import SciSeal from './SciSeal.astro';
@@ -32,6 +33,8 @@ const firstImg = p?.tabs?.find((t: { mock?: { kind: string } }) => t.mock?.kind 
       <Phone {...p} venue={venue} only="sheet" zoom={0.46} class="thumb__phone thumb__phone--back" />
       <Phone {...p} venue={venue} only="home" zoom={0.52} float class="thumb__phone" />
     </div>
+  ) : blockType === 'loyalty-pass' ? (
+    <div class="thumb__phones"><div class="thumb__phone" style="zoom:.52"><Pass venue={venue} reward={p.reward} win={p.win} stamps={p.stamps} cardName={p.cardName} only="landing" float /></div></div>
   ) : blockType === 'pricing-card' ? (
     <div class="thumb__price">
       <small>{fill(p.eyebrow) || 'Inversión'}</small>

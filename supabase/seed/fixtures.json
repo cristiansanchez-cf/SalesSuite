@@ -434,6 +434,15 @@
       "is_catalog": true
     },
     {
+      "id": "00000000-0000-4000-8000-00000000e107",
+      "tenant_id": "00000000-0000-4000-8000-000000000e01",
+      "key": "fidelizacion",
+      "block_type": "loyalty-pass",
+      "name": "Tarjeta de fidelidad",
+      "description": "La tarjeta de sellos en el móvil del cliente: cartel con QR, tarjeta en su Wallet, un sello por visita, aviso al pasar cerca y el premio.",
+      "is_catalog": true
+    },
+    {
       "id": "00000000-0000-4000-8000-0000000b0101",
       "tenant_id": "00000000-0000-4000-8000-000000000b01",
       "key": "como-funciona",
@@ -931,6 +940,24 @@
           "/demo/enjoy/img/album/album-06.webp"
         ],
         "qrImage": "/demo/enjoy/img/qr.webp",
+        "autoplay": true
+      }
+    },
+    {
+      "default_currency": "EUR",
+      "id": "00000000-0000-4000-8000-0000000e1071",
+      "module_id": "00000000-0000-4000-8000-00000000e107",
+      "version": 1,
+      "status": "published",
+      "default_price": null,
+      "default_props": {
+        "eyebrow": "Fidelización",
+        "title": "Que vuelvan: su tarjeta de sellos, en el móvil",
+        "lede": "Sin app ni cartón: la tarjeta de {company} vive en su Wallet y cada visita suma un sello.",
+        "reward": "Chupito gratis",
+        "win": "llévate un chupito gratis",
+        "stamps": 5,
+        "cardName": "Tarjeta del club",
         "autoplay": true
       }
     },

@@ -14,6 +14,8 @@ import { centerConsoleSchema } from './center-console/schema';
 import { sealShowcaseSchema } from './seal-showcase/schema';
 import { siteVerifySchema } from './site-verify/schema';
 import { partsFor } from './phone-tour/steps';
+import { loyaltyPassSchema } from './loyalty-pass/schema';
+import { loyaltyParts } from './loyalty-pass/steps';
 import { deckCoverSchema } from './deck-cover/schema';
 import { deckSlideSchema } from './deck-slide/schema';
 import { deckStatsSchema } from './deck-stats/schema';
@@ -70,6 +72,14 @@ export const REGISTRY = {
     load: () => import('./phone-tour/Component.astro'),
     // En presentación, una diapositiva por trozo del recorrido (no un recorrido de 8 pasos en una).
     parts: (props: Record<string, unknown>, ctx: ModuleContext) => partsFor(ctx.media, '', Number(props.price ?? 2), props.parts as never, props.djName !== '').map((part) => ({ part })),
+  },
+  'loyalty-pass': {
+    label: 'Tarjeta de fidelidad (móvil del cliente)',
+    schema: loyaltyPassSchema,
+    example: { title: 'Que vuelvan: su tarjeta de sellos' },
+    load: () => import('./loyalty-pass/Component.astro'),
+    // En presentación, dos diapositivas: «Consigue su tarjeta» y «Y vuelve».
+    parts: () => loyaltyParts().map((part) => ({ part })),
   },
   'problem-solution': {
     label: 'Problema → solución',

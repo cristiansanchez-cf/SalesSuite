@@ -82,6 +82,22 @@ La pantalla real del local, interactiva, para enseñarla en la tablet: botonera 
 - Sin importes: la propuesta nunca enseña tramos de pago (nada de «Platino 100 €»: asusta al cliente). `client.ts` fuerza `amount: 0`.
 - `venueVideo` ({webm, mp4, poster}): visuales de ejemplo para el modo transparente cuando no hay vídeo del cliente.
 
+## Caso: `phone-tour` y `loyalty-pass` (Enjoy, al día con su lienzo de diseño)
+
+Material de partida: el lienzo «Enjoy the Club apps · Dev» (sistema `ds/enjoy`: YWFT Kul, rosa `#ff27bb`, lima
+`#e1ff00`, fondo `#17191d`, radios 12/16/pastilla, movimiento 150/250 ms con `cubic-bezier(.4,0,.2,1)`; sin verde ni
+amarillo, sin emoji en la interfaz, un solo botón relleno por pantalla).
+
+- `phone-tour` (móvil del invitado): la letra es la del tema de Enjoy (`YWFTKul`, con la del sistema de respaldo en otros
+  espacios), iconos en SVG. El paso de pago es **la cola de la pantalla** de la app de hoy: lo enviado, «La siguiente en
+  pantalla · 3.ª en la cola», el tiempo en pausa, «Más posibilidades» (+1/+2/+5 €; el dedo toca +2 € y sube a la
+  primera) y «Tu pago · Retenido · Solo se cobra si sale». Con `price: 0` no hay paso de pago.
+- `loyalty-pass` (tarjeta de fidelidad): el cartel con su QR en la cámara → la tarjeta («Junta N sellos, …», botón
+  «Conseguir mi tarjeta», «Gratis · con Apple o Google, en 10 segundos») → Apple Wallet → en la barra (el QR se escanea
+  y entra el sello) → la pantalla de bloqueo (cerca del local; cuánto le falta) → el premio. Props: `reward`, `win`,
+  `stamps` (3, 5 o 10, como en el asistente de la app), `cardName`, `steps` (textos propios por paso). En presentación,
+  dos diapositivas. Sin cifras de resultados: enseña cómo funciona, no promete visitas.
+
 ## Caso: `app-steps` y `center-console` (Oquea)
 
 - `app-steps` es la diapositiva de la guía de inicio de Oquea: el paso a la izquierda (chip con número, titular con

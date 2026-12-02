@@ -5,7 +5,7 @@ import { onVisibility, prefersReducedMotion } from '../runtime';
  * En cada paso: la pantalla entra, el texto se escribe solo y un dedo toca lo que toca (la acción siguiente).
  */
 // Rápido: escanear es casi una transición; ninguna pantalla pasa de ~3 s.
-const DURATION: Record<string, number> = { scan: 1500, home: 2800, sheet: 2400, form: 3200, pending: 2400, live: 2800, album: 2600, songs: 3000 };
+const DURATION: Record<string, number> = { scan: 1500, home: 2800, sheet: 2400, form: 3200, pending: 3600, live: 2800, album: 2600, songs: 3000 };
 
 export function init(root: HTMLElement): () => void {
   const phone = root.querySelector<HTMLElement>('.pt-phone');
@@ -51,9 +51,16 @@ export function init(root: HTMLElement): () => void {
     if (scr) {
       scr.querySelectorAll<HTMLElement>('[data-type]').forEach((el) => type(el, el.dataset.type ?? '', key === 'songs' ? 70 : 40));
       scr.querySelectorAll<HTMLElement>('.pt-pill[data-pending]').forEach((p) => { p.classList.remove('is-pending'); p.textContent = 'PEDIR'; });
+      // En la cola: lo que cambia al poner más (sube a la primera y el importe retenido) vuelve a su estado de partida.
+      scr.classList.remove('is-up');
+      scr.querySelectorAll<HTMLElement>('[data-up]').forEach((el) => { el.dataset.was ??= el.textContent ?? ''; el.textContent = el.dataset.was; });
       const target = scr.querySelector<HTMLElement>('[data-tap]');
       const dur = DURATION[key] ?? 2800;
       if (key === 'songs') tap(target, 1600, () => { if (target) { target.classList.add('is-pending'); target.textContent = target.dataset.pending ?? ''; } });
+      else if (key === 'pending' && target) tap(target, 1300, () => {
+        scr.classList.add('is-up');
+        scr.querySelectorAll<HTMLElement>('[data-up]').forEach((el) => { el.textContent = el.dataset.up ?? ''; });
+      });
       else tap(target, dur - 1300);
     }
     const dur = DURATION[key] ?? 2800;
