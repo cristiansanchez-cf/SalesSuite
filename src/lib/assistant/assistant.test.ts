@@ -332,6 +332,26 @@ describe('la conversación', () => {
     expect(c.replies.at(-1)!.text).toContain('Se descarta');
   });
 
+  test('HerBellaVita: «aparece duplicado, júntalos» explica cómo unirlas en el CRM (no busca «1 y 2 son el mismo cliente»)', async () => {
+    const searched: string[] = [];
+    const { ops, applied } = fakeOps({
+      split: async () => [{ ...item('Hervelavita'), candidates: [cand('h1', 'HerBellaVita', 0.8), cand('h2', 'HerBellaVita', 0.8)] }],
+      search: async (q) => { searched.push(q); return []; },
+    });
+    const a = await run(ops, { kind: 'text', text: 'Hervelavita aparece duplicado' });
+    expect(a.replies[0].text).toContain('Juntar fichas repetidas');
+    const pick = { step: 'pick' as const, at: new Date().toISOString(), i: 0, source: 'Hervelavita', pending: [{ item: item('Hervelavita'), candidates: [cand('h1', 'HerBellaVita', 0.8), cand('h2', 'HerBellaVita', 0.8)], choice: null, place: null }] };
+    const b = await run(ops, { kind: 'text', text: 'Herbellavita 1 y 2 son el mismo cliente, juntalos' }, pick as never);
+    expect(b.state.step).toBe('idle');
+    expect(b.replies[0].text).toContain('«Hervelavita»');
+    expect(b.replies[0].text).toContain('Unir');
+    expect(searched).toEqual([]);
+    expect(applied).toHaveLength(0);
+    // Algo que apuntar con «unir» no es juntar fichas.
+    const c = await run(ops, { kind: 'text', text: 'Quieren unir las dos salas para la fiesta de fin de año' });
+    expect(c.replies[0].text).not.toContain('Juntar fichas');
+  });
+
   test('tarjeta + «Jumanji» → elegir 1: un solo resumen (no dos)', async () => {
     const nico = { name: 'Nico Jumanji', role: null, phone: '+34 617 29 55 85', email: null, instagram: null, linkedin: null, note: null };
     const { ops } = fakeOps({ split: async () => [{ ...item('Jumanji', { people: [nico] }), candidates: [cand('j1', 'Jumanji Copas', 0.7), cand('d1', 'Dj Juanki Discomóvil', 0.5)] }] });

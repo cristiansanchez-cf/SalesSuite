@@ -119,6 +119,8 @@ export function keepUnasked<T extends { discard?: unknown; discardWhy?: unknown;
   if (addition.split(/\s+/).filter(Boolean).length <= QUICK_FIX_WORDS && !CHANNEL_OUTCOME_CUE.test(addition)) { out.channel = before.channel; out.outcome = before.outcome; }
   return out;
 }
+/** Pide juntar fichas repetidas. */
+const MERGE_CUE = /(duplicad|fichas? repetid|j[uú]ntal[ao]s|[uú]nel[ao]s|se junten|unifica(?:las|los|r)|fusiona(?:las|los|r)|son (?:la|el) mism[ao] (?:empresa|cliente|ficha|sitio)|merge them|duplicate)/iu;
 /** Dice claro que cambia el nombre (no un «es solo…» que puede ser una respuesta). */
 const NAME_CUE = /(nombre|se llama|ll[aá]mal[ao]|renombr|name|nome)/iu;
 /** Una pregunta de la cualificación en una línea: «• ¿Hay fiesta? (Es su negocio / Algunas noches / No)». */
@@ -603,6 +605,8 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     if (q?.marked.length) return withHeard({ state: { step: 'saved', at, saved: state.saved, ...(q.gaps.length ? { ask: state.ask } : {}) }, replies: [say(T.qualMarked(q.name, q.marked, q.gaps.map(qLine)))] });
   }
   // «Cualifica Marquee» (y lo que sepa): lo marca; sin más, pregunta lo que falta.
+  // «X aparece duplicado, quiero que se junten»: se hace en el CRM (Unir), donde se elige qué se queda de cada una.
+  if (['idle', 'saved'].includes(state.step) && !story && MERGE_CUE.test(text)) return withHeard({ state: idle, replies: [say(T.mergeHow(''))] });
   const qm = d.ops.qualifyFrom && d.ops.qualGaps && ['idle', 'saved'].includes(state.step) && !story
     ? /^\s*cualif[ií]ca(?:r|me|la|lo)?\s+(?:a\s+)?([^:,.\n]+?)(?:\s*[:,.]\s*([\s\S]+?))?\s*$/iu.exec(text) : null;
   if (qm) {
@@ -706,6 +710,8 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
       const n = numberOf(text);
       const p = state.pending[state.i];
       const pending = [...state.pending];
+      // «1 y 2 son el mismo cliente, júntalos» (HerBellaVita, 1-dic-2026): no es un nombre; se junta en el CRM.
+      if (n == null && MERGE_CUE.test(text)) return withHeard({ state: idle, replies: [say(T.mergeHow(p?.item.venue ?? ''))] });
       if (n === 0) { pending[state.i] = { ...p, choice: { accountId: null, create: p.item.venue, name: p.item.venue } }; return withHeard(next(pending, { source: state.source })); }
       if (n != null && p.candidates[n - 1]) { const c = p.candidates[n - 1]; pending[state.i] = { ...p, choice: { accountId: c.id, create: null, name: c.name } }; return withHeard(next(pending, { source: state.source })); }
       if (short(text) && new RegExp(`^(salta(r)?|ninguna|no)${END}`, 'iu').test(text)) { pending[state.i] = { ...p, skip: true }; return withHeard(next(pending, { source: state.source })); }
