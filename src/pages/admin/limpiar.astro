@@ -5,6 +5,7 @@
  */
 import AdminLayout from '~/layouts/AdminLayout.astro';
 import PageHeader from '~/components/ui/PageHeader.astro';
+import DataFixNav from '~/components/admin/DataFixNav.astro';
 import Alert from '~/components/ui/Alert.astro';
 import Icon from '~/components/ui/Icon.astro';
 import { can } from '~/lib/admin/permissions';
@@ -58,6 +59,7 @@ const groups = preview ? [
 ---
 <AdminLayout title={M.title}>
   <PageHeader eyebrow={M.eyebrow} title={M.title} lede={M.lede} />
+  <DataFixNav on="cleanup" />
   {okMsg && <div class="mb-4"><Alert kind="success" title={okMsg} /></div>}
   {okMsg && Number(q.get('x')) > 0 && <p class="mb-4"><a class="co-btn co-btn--ghost co-btn--sm" href="/admin/accounts?ver=all&tipo=descartadas" data-testid="cleanup-see">{M.see}</a></p>}
   {result.error && <div class="mb-4"><Alert kind="rejection" title={result.error} details={result.details} /></div>}

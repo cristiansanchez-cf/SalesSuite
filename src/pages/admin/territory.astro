@@ -183,7 +183,7 @@ const zonesOf = (u: string) => t.assignments.filter((a) => a.userId === u).map((
         </fieldset>
       </form>
 
-      {/* Importar empresas es solo del admin (como Configurar → Datos del CRM → Importar). */}
+      {/* Importar empresas es solo del admin (como CRM → Meter datos). */}
       {perms.importCrm && <form method="post" id="importar" class="co-card grid gap-3" data-testid="import">
         <input type="hidden" name="action" value="import" />
         <div><p class="text-eyebrow mb-1">{M.importEyebrow}</p><h2 class="co-entity">{M.importTitle}</h2></div>

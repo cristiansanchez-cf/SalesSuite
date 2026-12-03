@@ -1,6 +1,6 @@
 ---
 /**
- * Tu CRM en marcha (docs/ARRANCA.md; criterio de Cristian, 27-nov-2026): todas las formas de meter lo que ya tienes
+ * Meter datos, antes «Tu CRM en marcha» (docs/ARRANCA.md; criterio de Cristian, 27-nov-2026): todas las formas de meter lo que ya tienes
  * sin dar de alta una a una (CSV, Notion, tu IA, dictar con «Apuntar»), las del día a día (audios por WhatsApp, el botón
  * «Apuntar») y las de que entre solo (web, WhatsApp con los leads, el equipo). Sale en la bienvenida, en Inicio y en el
  * CRM vacío.
@@ -36,6 +36,7 @@ const groups = [[T.bulkTitle, w.bulk, 'bulk'], [T.dailyTitle, w.daily, 'daily'],
         <Ways items={items} T={T} />
       </section>
     ))}
+    {perms.importCrm && <a class="co-btn co-btn--ghost co-btn--sm w-fit" href="/admin/import#importaciones" data-testid="arranca-history">{T.history}</a>}
     <p class="co-help">{T.always}</p>
   </div>
 </AdminLayout>

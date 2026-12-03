@@ -1,7 +1,9 @@
 ---
 /**
- * Campos del CRM (docs/CRM_DINAMICO.md): los datos que cada espacio guarda de sus cuentas, como las propiedades de una
- * base de datos de Notion. Los define el admin; el núcleo (nombre, zona, sector, quién la trabaja) ya viene de serie.
+ * Tu CRM (Configurar; criterio de Cristian, 3-dic-2026: «Datos del CRM» era la pantalla más confusa): cómo es el CRM,
+ * en este orden: tipos de cliente (lo primero: qué ficha y qué preguntas tiene cada uno), cualificación (cómo se puntúa),
+ * los campos de empresas y personas (como las propiedades de una base de Notion) y qué mira la IA al investigar.
+ * Meter y arreglar datos está en el CRM (pestañas «Meter datos» y «Arreglar datos»).
  */
 import AdminLayout from '~/layouts/AdminLayout.astro';
 import PageHeader from '~/components/ui/PageHeader.astro';
@@ -20,7 +22,9 @@ import { i18n } from '~/lib/i18n';
 import { crmMessages } from '~/lib/i18n/messages/crm';
 import { shellMessages } from '~/lib/i18n/messages/shell';
 import { kindsMessages } from '~/lib/i18n/messages/kinds';
-import { CYCLE_DAYS, CYCLE_DAYS_BIG, KIND_ICONS, PROFILES } from '~/lib/accounts/types';
+import { CYCLE_DAYS, CYCLE_DAYS_BIG, KIND_ICONS, PROFILES, type Profile } from '~/lib/accounts/types';
+import { qualQuestions } from '~/lib/crm/qual-labels';
+import { AGENCY_WEIGHTS, DJ_WEIGHTS, PROMOTER_WEIGHTS } from '~/lib/crm/profiles';
 import { profilesMessages } from '~/lib/i18n/messages/profiles';
 import { researchMessages } from '~/lib/i18n/messages/research';
 import { FOCUS_PRESETS, WEB_PRESETS } from '~/lib/crm/research-focus';
@@ -34,13 +38,15 @@ const E = m.editor;
 const S = shellMessages[locale];
 const PF = peopleMessages[locale].fields;
 // Campos de la empresa o de la persona (fase 2): dos listas en la misma página.
+// Sin «de», los tipos de cliente (lo primero). «empresas» y «persona»: los campos.
 const de = Astro.url.searchParams.get('de');
 const target = de === 'persona' ? 'contact' : 'account';
 const weightsTab = de === 'prioridad';
-const kindsTab = de === 'tipos';
 // Investigación con IA: qué mira (docs/CRM_DINAMICO.md §13 «Qué mirar»).
 const researchTab = de === 'investigar';
-const otherTab = weightsTab || kindsTab || researchTab;
+const fieldsTab = de === 'empresas' || de === 'persona';
+const kindsTab = !fieldsTab && !weightsTab && !researchTab;
+const otherTab = !fieldsTab;
 const K = kindsMessages[locale];
 const PRF = profilesMessages[locale];
 const RS = researchMessages[locale];
@@ -82,7 +88,7 @@ if (Astro.request.method === 'POST') {
       case 'restore': await acc.archiveField(str('id'), false); ok = 'restored'; break;
     }
   });
-  const back = new URLSearchParams({ ...(target === 'contact' ? { de: 'persona' } : {}), ...(ok === 'weights' ? { de: 'prioridad' } : {}), ...(ok === 'kinds' ? { de: 'tipos' } : {}), ...(ok === 'research' ? { de: 'investigar' } : {}), ...(ok ? { ok } : {}) });
+  const back = new URLSearchParams({ de: ok === 'weights' ? 'prioridad' : ok === 'kinds' ? 'tipos' : ok === 'research' ? 'investigar' : target === 'contact' ? 'persona' : 'empresas', ...(ok ? { ok } : {}) });
   if (!result.error) return Astro.redirect(`/admin/team/fields${back.size ? `?${back}` : ''}`, 303);
 }
 const [weights, pack] = await Promise.all([admin.crm.weights(), admin.crm.qualPack()]);
@@ -90,6 +96,24 @@ const [weights, pack] = await Promise.all([admin.crm.weights(), admin.crm.qualPa
 // Buceo (§47): sus puntos son los del documento de Oquea (fijos por ahora), así que tampoco hay pestaña.
 const showWeights = weightsTab && pack === 'nightlife';
 const kindDefs = await acc.kinds();
+// Cuántas empresas hay de cada tipo y qué se le pregunta a cada ficha (para que se entienda qué es cada una).
+const kindCount = new Map<string, number | null>(kindsTab ? Object.entries(await acc.list({ scope: 'all' }).then((r) => r.kinds).catch(() => ({}))) : []);
+const asks = (pr: Profile) => (pack ? qualQuestions(pr, {}, locale, 12, pack).map((q) => q.question) : []);
+const ASKS = Object.fromEntries(PROFILES.map((pr) => [pr, asks(pr)])) as Record<Profile, string[]>;
+const PRESETS = [
+  { key: 'agency', profile: 'agency', icon: 'briefcase' }, { key: 'promoter', profile: 'promoter', icon: 'ticket' }, { key: 'dj', profile: 'dj', icon: 'music' },
+  { key: 'brand', profile: 'venue', icon: 'star' }, { key: 'investor', profile: 'investor', icon: 'briefcase' },
+] as const;
+const presets = PRESETS.filter((x) => !kindDefs.some((k) => k.label.toLowerCase() === K.presets[x.key].toLowerCase()));
+// Cualificación: los pesos que se cambian son los de la ficha de cliente (estos tipos); las demás, puntos fijos.
+const venueKinds = kindDefs.filter((k) => (k.profile ?? 'venue') === 'venue').map((k) => k.plural).join(', ');
+// Cualificación: las fichas con puntos fijos que tiene el espacio (promotora, DJ, agencia).
+const FIXED: Partial<Record<Profile, Record<string, number>>> = { promoter: PROMOTER_WEIGHTS, dj: DJ_WEIGHTS, agency: AGENCY_WEIGHTS };
+const qLabel = (k: string) => (k === 'pstyle' || k === 'dstyle' ? PRF.style : ((PRF.q as unknown as Record<string, [string]>)[k]?.[0] ?? k));
+const fixedCards = (['promoter', 'dj', 'agency'] as const).filter((pr) => kindDefs.some((k) => k.profile === pr)).map((pr) => ({
+  pr, kinds: kindDefs.filter((k) => k.profile === pr).map((k) => k.plural).join(', '),
+  rows: Object.entries(FIXED[pr]!).map(([k, w]) => ({ label: qLabel(k), w })), extra: pr === 'agency' ? PRF.atype : null,
+}));
 const rf = researchTab ? await admin.crm.researchFocus() : null;
 const okMsg = flash(Astro.url, { research: RS.settings.ok, kinds: K.ok, weights: R.weights.ok, saved: E.okSaved, archived: E.okArchived, restored: E.okRestored });
 const [all, segments] = await Promise.all([acc.crmFields({ archived: true }), admin.playbook.market()]);
@@ -99,19 +123,19 @@ const count = (t: string) => all.filter((x) => !x.archivedAt && x.target === t).
 const segName = new Map(segments.map((sg) => [sg.key, sg.name]));
 const optionsText = (x: CrmField) => x.options.map((o) => o.label).join('\n');
 ---
-<AdminLayout title={E.title}>
-  <PageHeader eyebrow={E.eyebrow} title={E.title} lede={E.lede}>
+<AdminLayout title={K.crm.title}>
+  <PageHeader eyebrow={K.crm.eyebrow} title={K.crm.title} lede={K.crm.lede}>
     {!otherTab && <button type="button" class="co-btn co-btn--primary" data-dialog-open="field-new" data-testid="field-add"><Icon name="plus" size={16} />{E.add}</button>}
   </PageHeader>
   {okMsg && <div class="mb-4"><Alert kind="success" title={okMsg} /></div>}
   {result.error && <div class="mb-4"><Alert kind="rejection" title={result.error} details={result.details} /></div>}
 
   <nav class="co-tabs mb-4" aria-label={PF.target} data-scroll-x>
-    <a class="co-tab" href="/admin/team/fields" aria-current={target === 'account' && !otherTab ? 'page' : undefined} data-testid="fields-companies">{PF.companies} · {count('account')}</a>
-    <a class="co-tab" href="/admin/team/fields?de=persona" aria-current={target === 'contact' && !otherTab ? 'page' : undefined} data-testid="fields-people">{PF.people} · {count('contact')}</a>
-    {pack === 'nightlife' && <a class="co-tab" href="/admin/team/fields?de=prioridad" aria-current={weightsTab ? 'page' : undefined} data-testid="fields-priority">{R.weights.tab}</a>}
-    <a class="co-tab" href="/admin/team/fields?de=tipos" aria-current={kindsTab ? 'page' : undefined} data-testid="fields-kinds">{K.tab} · {kindDefs.length}</a>
-    <a class="co-tab" href="/admin/team/fields?de=investigar" aria-current={researchTab ? 'page' : undefined} data-testid="fields-research">{RS.settings.tab}</a>
+    <a class="co-tab" href="/admin/team/fields?de=tipos" aria-current={kindsTab ? 'page' : undefined} data-testid="fields-kinds">{K.tabs.kinds} · {kindDefs.length}</a>
+    {pack === 'nightlife' && <a class="co-tab" href="/admin/team/fields?de=prioridad" aria-current={weightsTab ? 'page' : undefined} data-testid="fields-priority">{K.tabs.qual}</a>}
+    <a class="co-tab" href="/admin/team/fields?de=empresas" aria-current={target === 'account' && fieldsTab ? 'page' : undefined} data-testid="fields-companies">{K.tabs.account} · {count('account')}</a>
+    <a class="co-tab" href="/admin/team/fields?de=persona" aria-current={target === 'contact' && fieldsTab ? 'page' : undefined} data-testid="fields-people">{K.tabs.contact} · {count('contact')}</a>
+    <a class="co-tab" href="/admin/team/fields?de=investigar" aria-current={researchTab ? 'page' : undefined} data-testid="fields-research">{K.tabs.research}</a>
   </nav>
   {researchTab && rf && (
     <form method="post" class="co-card grid max-w-3xl gap-4" data-testid="research-form">
@@ -129,24 +153,56 @@ const optionsText = (x: CrmField) => x.options.map((o) => o.label).join('\n');
     </form>
   )}
   {kindsTab && (
-    <form method="post" class="co-card grid max-w-4xl gap-4" data-testid="kinds-form">
+    <form method="post" class="grid max-w-4xl gap-4" data-testid="kinds-form">
       <input type="hidden" name="action" value="kinds" />
-      <div><h2 class="co-entity">{K.title}</h2><p class="co-meta mt-1">{K.lede}</p></div>
-      <ul class="m-0 grid gap-2 p-0">
-        {[...kindDefs, { key: '', label: '', plural: '', icon: 'building2', cycleDays: CYCLE_DAYS, cycleDaysBig: CYCLE_DAYS_BIG }].map((k, i) => (
-          <li class="grid list-none items-end gap-2 sm:grid-cols-[1fr_1fr_8rem_9rem_5rem_5rem_6rem]" data-testid="kind-row" data-key={k.key}>
-            <input type="hidden" name="kKey" value={k.key} />
-            <label class="co-field !gap-1 text-xs">{K.label}<input class="co-input" name="kLabel" value={k.label} maxlength="40" placeholder={k.key ? '' : K.newLabel} required={i === 0} data-testid="kind-label" /></label>
-            <label class="co-field !gap-1 text-xs">{K.plural}<input class="co-input" name="kPlural" value={k.plural} maxlength="40" placeholder={k.key ? '' : K.newPlural} data-testid="kind-plural" /></label>
-            <label class="co-field !gap-1 text-xs">{K.icon}<select class="co-select" name="kIcon">{KIND_ICONS.map((ic) => <option value={ic} selected={ic === k.icon}>{ic}</option>)}</select></label>
-            <label class="co-field !gap-1 text-xs" title={PRF.profileHelp}>{PRF.profile}<select class="co-select" name="kProfile" data-testid="kind-profile">{PROFILES.map((pr) => <option value={pr} selected={pr === (k.profile ?? 'venue')}>{PRF.profiles[pr]}</option>)}</select></label>
-            <label class="co-field !gap-1 text-xs" title={K.daysHelp}>{K.days}<input class="co-input" type="number" name="kDays" min="7" max="730" value={k.cycleDays ?? CYCLE_DAYS} data-testid="kind-days" /></label>
-            <label class="co-field !gap-1 text-xs" title={K.daysHelp}>{K.daysBig}<input class="co-input" type="number" name="kDaysBig" min="7" max="730" value={k.cycleDaysBig ?? CYCLE_DAYS_BIG} data-testid="kind-days-big" /></label>
-            <span class="pb-2">{i === 0 ? <span class="co-badge">{K.main}</span> : k.key ? <label class="co-meta inline-flex items-center gap-1"><input type="checkbox" name="kRemove" value={k.key} data-testid="kind-remove" />{K.remove}</label> : <span class="co-meta">{K.add}</span>}</span>
-          </li>
-        ))}
+      <p class="co-meta m-0">{K.lede}</p>
+      <ul class="m-0 grid gap-3 p-0">
+        {[...kindDefs, { key: '', label: '', plural: '', icon: 'building2', profile: 'venue' as Profile, cycleDays: CYCLE_DAYS, cycleDaysBig: CYCLE_DAYS_BIG }].map((k, i) => {
+          const pr = (k.profile ?? 'venue') as Profile;
+          const n = k.key ? kindCount.get(k.key) : null;
+          return (
+            <li class:list={['co-card grid list-none gap-3', !k.key && 'kind-new border-dashed']} data-testid="kind-row" data-key={k.key}>
+              <input type="hidden" name="kKey" value={k.key} />
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="co-entity m-0 flex items-center gap-2"><Icon name={(KIND_ICONS as readonly string[]).includes(k.icon) ? (k.icon as IconName) : 'building2'} size={18} />{k.key ? k.label : K.add}</p>
+                <span class="flex flex-wrap items-center gap-2">
+                  {n != null && <span class="co-meta tabular-nums" data-testid="kind-count">{K.count(n)}</span>}
+                  {i === 0 ? <span class="co-badge">{K.main}</span> : k.key && <label class="co-meta inline-flex items-center gap-1"><input type="checkbox" name="kRemove" value={k.key} data-testid="kind-remove" />{K.remove}</label>}
+                </span>
+              </div>
+              {!k.key && presets.length > 0 && (
+                <div class="grid gap-1.5" data-kind-presets>
+                  <span class="co-meta">{K.presetsTitle} · {K.presetsHelp}</span>
+                  <div class="flex flex-wrap gap-2">
+                    {presets.map((x) => <button type="button" class="co-chip" data-preset-label={K.presets[x.key]} data-preset-plural={K.presetPlural[x.key]} data-preset-profile={x.profile} data-preset-icon={x.icon} data-testid={`kind-preset-${x.key}`}>+ {K.presets[x.key]}</button>)}
+                  </div>
+                </div>
+              )}
+              <div class="grid gap-2 sm:grid-cols-2">
+                <label class="co-field !gap-1 text-xs">{K.label}<input class="co-input" name="kLabel" value={k.label} maxlength="40" placeholder={k.key ? '' : K.newLabel} required={i === 0} data-testid="kind-label" /></label>
+                <label class="co-field !gap-1 text-xs">{K.plural}<input class="co-input" name="kPlural" value={k.plural} maxlength="40" placeholder={k.key ? '' : K.newPlural} data-testid="kind-plural" /></label>
+              </div>
+              <label class="co-field !gap-1 text-xs">{PRF.profile}
+                <select class="co-select" name="kProfile" data-testid="kind-profile" data-kind-profile>{PROFILES.map((p) => <option value={p} selected={p === pr}>{PRF.profiles[p]}</option>)}</select>
+              </label>
+              {PROFILES.map((p) => (
+                <p class="co-help m-0" data-asks={p} hidden={p !== pr}>
+                  {ASKS[p].length ? <><strong>{K.asks}:</strong> {ASKS[p].join(' · ')}</> : K.noQuestions}
+                </p>
+              ))}
+              <details class="text-sm">
+                <summary class="co-meta cursor-pointer">{K.icon} · {K.days}</summary>
+                <div class="mt-2 grid gap-2 sm:grid-cols-3">
+                  <label class="co-field !gap-1 text-xs">{K.icon}<select class="co-select" name="kIcon" data-testid="kind-icon">{KIND_ICONS.map((ic) => <option value={ic} selected={ic === k.icon}>{ic}</option>)}</select></label>
+                  <label class="co-field !gap-1 text-xs" title={K.daysHelp}>{K.days}<input class="co-input" type="number" name="kDays" min="7" max="730" value={k.cycleDays ?? CYCLE_DAYS} data-testid="kind-days" /></label>
+                  <label class="co-field !gap-1 text-xs" title={K.daysHelp}>{K.daysBig}<input class="co-input" type="number" name="kDaysBig" min="7" max="730" value={k.cycleDaysBig ?? CYCLE_DAYS_BIG} data-testid="kind-days-big" /></label>
+                </div>
+                <p class="co-help mt-2">{K.daysHelp}</p>
+              </details>
+            </li>
+          );
+        })}
       </ul>
-      <p class="co-help m-0">{K.daysHelp}</p>
       <p class="co-help m-0">{K.removeHelp}</p>
       <button class="co-btn co-btn--primary w-fit" type="submit" data-testid="kinds-save">{K.save}</button>
     </form>
@@ -154,7 +210,7 @@ const optionsText = (x: CrmField) => x.options.map((o) => o.label).join('\n');
   {showWeights && (
     <form method="post" class="co-card grid max-w-xl gap-4" data-testid="weights-form">
       <input type="hidden" name="action" value="weights" />
-      <div><h2 class="co-entity">{R.weights.title}</h2><p class="co-meta mt-1">{R.weights.lede}</p></div>
+      <div><h2 class="co-entity">{R.weights.title}</h2>{venueKinds && <p class="co-row-title mt-1">{venueKinds}</p>}<p class="co-meta mt-1">{R.weights.lede}</p></div>
       {CRITERIA.map((k) => (
         <label class="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-3">
           <span class="co-row-title">{R.criteria[k]}</span>
@@ -171,6 +227,22 @@ const optionsText = (x: CrmField) => x.options.map((o) => o.label).join('\n');
         f.addEventListener('input', () => { const n = [...f.querySelectorAll('[data-weight]')].reduce((s, i) => s + (Number(i.value) || 0), 0); out.textContent = label.replace('0', String(n)); out.style.color = n === 100 ? '' : '#b42318'; });
       </script>
     </form>
+  )}
+  {showWeights && fixedCards.length > 0 && (
+    <section class="mt-4 grid max-w-4xl gap-3" data-testid="qual-fixed">
+      <p class="co-meta m-0">{K.qualOther}</p>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {fixedCards.map((c) => (
+          <div class="co-card grid content-start gap-2" data-profile={c.pr}>
+            <p class="co-row-title m-0">{c.kinds}</p>
+            <ul class="m-0 grid gap-1 p-0 text-sm">
+              {c.rows.map((r) => <li class="flex list-none justify-between gap-3"><span>{r.label}</span><span class="co-meta tabular-nums">{r.w}</span></li>)}
+              {c.extra && <li class="flex list-none justify-between gap-3"><span>{c.extra}</span><span class="co-meta">{K.info}</span></li>}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   )}
   {otherTab ? null : active.length === 0
     ? <EmptyState kind="create" title={E.emptyTitle} detail={E.emptyDetail} action={{ dialog: 'field-new', label: E.add }} />
@@ -302,6 +374,23 @@ const optionsText = (x: CrmField) => x.options.map((o) => o.label).join('\n');
 </style>
 
 <script>
+  // La ficha elegida dice qué se le pregunta; un tipo ya hecho rellena el nuevo.
+  const f = document.querySelector('[data-testid=kinds-form]');
+  f?.addEventListener('change', (e) => {
+    const sel = (e.target as HTMLElement).closest('[data-kind-profile]') as HTMLSelectElement | null;
+    if (!sel) return;
+    sel.closest('li')?.querySelectorAll<HTMLElement>('[data-asks]').forEach((x) => { x.hidden = x.dataset.asks !== sel.value; });
+  });
+  f?.querySelectorAll<HTMLButtonElement>('[data-preset-label]').forEach((b) => b.addEventListener('click', () => {
+    const li = b.closest('li')!;
+    (li.querySelector('[name=kLabel]') as HTMLInputElement).value = b.dataset.presetLabel ?? '';
+    (li.querySelector('[name=kPlural]') as HTMLInputElement).value = b.dataset.presetPlural ?? '';
+    (li.querySelector('[name=kIcon]') as HTMLSelectElement).value = b.dataset.presetIcon ?? 'building2';
+    const sel = li.querySelector('[name=kProfile]') as HTMLSelectElement;
+    sel.value = b.dataset.presetProfile ?? 'venue';
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    (li.querySelector('[name=kLabel]') as HTMLInputElement).focus();
+  }));
   // Atajos de «qué mirar»: añaden su línea (sin repetirla); los de la web marcan también «Revisar su web».
   document.querySelectorAll<HTMLButtonElement>('[data-ai-preset]').forEach((b) => b.addEventListener('click', () => {
     const form = b.closest('form');

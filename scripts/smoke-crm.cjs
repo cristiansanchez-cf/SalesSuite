@@ -22,9 +22,11 @@ const place = async (pg, sel, label) => { const at = pg.url(); await Promise.all
 
   // ---- el admin define un campo de selección múltiple
   const adm = await login('admin@enjoy.test');
-  await adm.goto(`${BASE}/admin/import`);  // Configurar → Datos del CRM
-  await adm.click('[data-testid=tab-fields]');
+  await adm.goto(`${BASE}/admin/setup`);  // Configurar → Tu CRM → Campos de empresas
+  await adm.click('[data-testid=nav-crm-setup]');
   await adm.waitForURL(/\/admin\/team\/fields/);
+  await adm.click('[data-testid=fields-companies]');
+  await adm.waitForURL(/de=empresas/);
   assert((await adm.locator('[data-testid=field]').count()) >= 2, 'campos de ejemplo del espacio');
   await adm.click('[data-testid=field-add]');
   await adm.fill('[data-testid=field-dialog] [name=label]', 'Noches que abre');

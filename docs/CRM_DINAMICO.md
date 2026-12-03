@@ -1360,3 +1360,13 @@ tipos, instructores y cualificación.
   - Quién lleva los de CANAL.
   - La fase 3: Investigar marca cada señal con su evidencia, el estado de la web con las 12 comprobaciones y el dato
     de personalización.
+
+## Reorganización de «Datos del CRM» (3-dic-2026)
+Criterio de Cristian: «la pantalla más confusa que tenemos». Mezclaba meter datos con decidir cómo es el CRM.
+- **CRM → «Meter datos»** (solo admins; `/admin/arranca`, antes «Tu CRM en marcha»): todas las formas de cargar
+  clientes; el CSV, Notion y la IA siguen en `/admin/import` (misma pestaña) con «Tus importaciones» para revisar o deshacer.
+- **CRM → «Arreglar datos»** (solo admins): «Limpiar empresas» (`/admin/limpiar`) y «Ordenar ciudades» (`/admin/ciudades`).
+- **Configurar → «Tu CRM»** (`/admin/team/fields`): Tipos de cliente (primero: una tarjeta por tipo con cuántas empresas
+  tiene, su ficha y lo que se le pregunta; tipos ya hechos con un clic) · Cualificación (pesos de la ficha de cliente y
+  los puntos fijos de promotora, DJ y agencia) · Campos de empresas (`?de=empresas`) · Campos de personas · Investigación
+  con IA. Desde la ficha de una empresa, «Cambiar tipo» → «Añadir o cambiar los tipos».

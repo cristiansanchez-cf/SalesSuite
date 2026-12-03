@@ -6,7 +6,7 @@ type A = { created: number; merged: number; people: number; activities: number }
 
 export const aiImportMessages = defineMessages({
   es: {
-    eyebrow: 'Datos del CRM', title: 'Importar con tu IA',
+    eyebrow: 'Meter datos', title: 'Importar con tu IA',
     lede: 'Si tienes tus clientes en otra IA, en notas o en un sitio difícil de exportar, tu IA los pasa por tandas. Nada entra en el CRM hasta que lo revisas y lo aplicas aquí.',
     back: 'Importar', steps: ['Conecta tu IA al CRM (una vez).', 'Pégale este mensaje. Irá mandando las empresas por tandas y te dirá qué no ha entendido o qué le falta.', 'Cuando acabe, vuelve aquí: revisa la importación y pulsa «Aplicar». Si algo no cuadra, «Deshacer» lo quita todo.'],
     connect: 'Conecta tu IA', promptLabel: 'El mensaje para tu IA', copy: 'Copiar', copied: 'Copiado',
@@ -26,7 +26,7 @@ export const aiImportMessages = defineMessages({
     card: 'Tu IA pasa tus clientes por tandas desde otra IA, tus notas o un documento; tú lo revisas antes de que entre.',
   },
   en: {
-    eyebrow: 'CRM data', title: 'Import with your AI',
+    eyebrow: 'Bring in data', title: 'Import with your AI',
     lede: 'If your customers live in another AI, in notes or somewhere hard to export, your AI sends them in batches. Nothing goes into the CRM until you review it and apply it here.',
     back: 'Import', steps: ['Connect your AI to the CRM (once).', 'Paste this message. It will send the companies in batches and tell you what it didn’t understand or what is missing.', 'When it is done, come back here: review the import and press «Apply». If something is off, «Undo» removes everything.'],
     connect: 'Connect your AI', promptLabel: 'The message for your AI', copy: 'Copy', copied: 'Copied',
@@ -46,7 +46,7 @@ export const aiImportMessages = defineMessages({
     card: 'Your AI moves your customers in batches from another AI, your notes or a document; you review them before they go in.',
   },
   pt: {
-    eyebrow: 'Dados do CRM', title: 'Importar com a tua IA',
+    eyebrow: 'Trazer dados', title: 'Importar com a tua IA',
     lede: 'Se tens os teus clientes noutra IA, em notas ou num sítio difícil de exportar, a tua IA passa-os por lotes. Nada entra no CRM até o reveres e aplicares aqui.',
     back: 'Importar', steps: ['Liga a tua IA ao CRM (uma vez).', 'Cola-lhe esta mensagem. Vai mandar as empresas por lotes e dizer-te o que não percebeu ou o que falta.', 'Quando acabar, volta aqui: revê a importação e carrega em «Aplicar». Se algo não bater certo, «Desfazer» tira tudo.'],
     connect: 'Liga a tua IA', promptLabel: 'A mensagem para a tua IA', copy: 'Copiar', copied: 'Copiado',
@@ -66,7 +66,7 @@ export const aiImportMessages = defineMessages({
     card: 'A tua IA passa os teus clientes por lotes de outra IA, das tuas notas ou de um documento; tu revês antes de entrar.',
   },
   ko: {
-    eyebrow: 'CRM 데이터', title: 'AI로 가져오기',
+    eyebrow: '데이터 가져오기', title: 'AI로 가져오기',
     lede: '고객 정보가 다른 AI나 메모, 내보내기 어려운 곳에 있다면 AI가 묶음으로 옮깁니다. 여기서 검토하고 적용하기 전까지는 CRM에 아무것도 들어가지 않습니다.',
     back: '가져오기', steps: ['AI를 CRM에 연결하세요 (한 번만).', '이 메시지를 붙여넣으세요. 회사를 묶음으로 보내고, 이해하지 못한 것이나 빠진 것을 알려 줍니다.', '끝나면 여기로 돌아와 가져오기를 검토하고 «적용»을 누르세요. 문제가 있으면 «되돌리기»로 모두 지울 수 있습니다.'],
     connect: 'AI 연결하기', promptLabel: 'AI에게 보낼 메시지', copy: '복사', copied: '복사됨',

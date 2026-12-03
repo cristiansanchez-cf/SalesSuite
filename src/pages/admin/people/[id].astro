@@ -129,7 +129,7 @@ const firstCompany = p.companies[0] ? { id: p.companies[0].accountId, name: p.co
       <section class="co-card grid gap-4" data-testid="person-sheet">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="co-entity">{C.title}</h2>
-          {perms.manageTenant && <a class="co-meta underline" href="/admin/team/fields">{C.manage}</a>}
+          {perms.manageTenant && <a class="co-meta underline" href="/admin/team/fields?de=persona">{C.manage}</a>}
         </div>
         {sheet.length === 0 ? <p class="co-meta">{C.noFields} {perms.manageTenant && C.noFieldsAdmin}</p>
         : canEdit ? (

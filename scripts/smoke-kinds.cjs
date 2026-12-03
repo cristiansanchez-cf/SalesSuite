@@ -21,18 +21,23 @@ const assert = (c, m) => { if (!c) { console.error('FAIL:', m); process.exitCode
   const admin = await login('admin@enjoy.test');
   await admin.goto(`${BASE}/admin/team/fields?de=tipos`);
   const keys = () => admin.$$eval('[data-testid=kind-row]', (xs) => xs.map((x) => x.dataset.key));
-  assert((await keys()).join() === 'company,dj,promotora,marca,', `Enjoy empieza con Empresas, DJs, Promotoras y Marcas (${await keys()})`);
+  const start = (await keys()).join();
+  assert(start.startsWith('company,dj,promotora,marca,') && start.endsWith(','), `Enjoy empieza con Empresas, DJs, Promotoras y Marcas, y una fila para añadir (${start})`);
+  // Cada ficha dice qué se le pregunta.
+  assert((await admin.textContent('[data-testid=kind-row][data-key=promotora]')).includes('¿Hace dinámicas'), 'la ficha de promotora enseña sus preguntas');
 
   // Renombrar el principal y añadir «Hotel».
   const rows = admin.locator('[data-testid=kind-row]');
   await rows.nth(0).locator('[data-testid=kind-label]').fill('Local');
   await rows.nth(0).locator('[data-testid=kind-plural]').fill('Locales');
-  await rows.nth(4).locator('[data-testid=kind-label]').fill('Hotel');
-  await rows.nth(4).locator('[data-testid=kind-plural]').fill('Hoteles');
-  await rows.nth(4).locator('[name=kIcon]').selectOption('hotel');
+  const fresh = rows.last();
+  await fresh.locator('[data-testid=kind-label]').fill('Hotel');
+  await fresh.locator('[data-testid=kind-plural]').fill('Hoteles');
+  await fresh.locator('details summary').click();
+  await fresh.locator('[name=kIcon]').selectOption('hotel');
   await admin.click('[data-testid=kinds-save]');
   await admin.waitForURL(/ok=kinds/);
-  assert((await keys()).join() === 'company,dj,promotora,marca,hotel,', `tipo nuevo con clave desde el nombre (${await keys()})`);
+  assert((await keys()).join() === `${start}hotel,`, `tipo nuevo con clave desde el nombre (${await keys()})`);
   if (OUT) await admin.screenshot({ path: `${OUT}/kinds.png`, fullPage: true });
 
   // Las pestañas de Empresas usan los tipos del espacio; alta de un hotel.

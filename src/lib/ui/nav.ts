@@ -29,12 +29,17 @@ function groups(role: Role, counts: { pendingPlaybook?: number; superadmin?: boo
         { href: '/admin/inicio', label: L.home }, { href: '/admin/start', label: L.start, testid: 'tab-start' }, { href: '/admin/compose', label: L.compose, testid: 'tab-compose' },
       ] },
     // CRM = empresas, su tablero (§34) y personas; antes que Propuestas: la propuesta es el último paso de la venta.
-    // Importar y ordenar los datos va en Configurar (solo admin).
+    // Meter y arreglar datos (criterio de Cristian, 3-dic-2026: «Datos del CRM» mezclaba importar con configurar), aquí
+    // y solo para admins: se hace mientras se trabaja el CRM y el resultado se ve en él. Cómo es el CRM, en Configurar.
     ...(perms.useAccounts ? [{ href: '/admin/accounts', label: L.accounts, icon: 'map-pin' as IconName, testid: 'nav-accounts', tabs: [
       { href: '/admin/accounts', label: L.companies, testid: 'tab-companies' }, { href: '/admin/accounts/tablero', label: L.board, testid: 'tab-board' },
       { href: '/admin/people', label: L.people, testid: 'tab-people' },
       { href: '/admin/leads', label: L.leads, testid: 'tab-leads', show: perms.manageAccounts },
       { href: '/admin/accounts/correos', label: L.emails, testid: 'tab-emails', show: !partner },
+      { href: '/admin/arranca', label: L.dataIn, testid: 'tab-data-in', show: perms.importCrm },
+      { href: '/admin/import', label: '', show: false },
+      { href: '/admin/limpiar', label: L.dataFix, testid: 'tab-data-fix', show: perms.importCrm },
+      { href: '/admin/ciudades', label: '', show: false },
     ] }] : []),
     // Clientes (docs/CLIENTS.md): los ya cerrados, para cuidarlos (acuerdo, contacto periódico).
     ...(perms.useAccounts ? [{ href: '/admin/clientes', label: L.clients, icon: 'handshake' as IconName, testid: 'nav-clients', tabs: [] }] : []),
@@ -69,11 +74,8 @@ function groups(role: Role, counts: { pendingPlaybook?: number; superadmin?: boo
       { href: '/admin/team/org', label: L.org, testid: 'tab-org' },
       { href: '/admin/territory', label: L.territory, show: perms.manageAccounts, testid: 'tab-territory' },
     ] },
-    // Datos del CRM (solo admin): importar, ordenar las ciudades y los campos de cada empresa o persona.
-    ...(perms.importCrm ? [{ href: '/admin/import', label: L.crmData, icon: 'upload' as IconName, testid: 'nav-crm-data', tabs: [
-      { href: '/admin/import', label: L.import, testid: 'tab-import' }, { href: '/admin/ciudades', label: L.cities, testid: 'tab-cities' }, { href: '/admin/limpiar', label: L.cleanup, testid: 'tab-cleanup' },
-      { href: '/admin/team/fields', label: L.crmFields, testid: 'tab-fields' },
-    ] }] : []),
+    // Tu CRM (solo admin): cómo es el CRM. Tipos de cliente, su cualificación, los campos de las fichas y qué mira la IA.
+    ...(perms.manageTenant ? [{ href: '/admin/team/fields', label: L.crmSetup, icon: 'layers' as IconName, testid: 'nav-crm-setup', tabs: [] }] : []),
     { href: '/admin/commissions/team', label: L.commissions, icon: 'wallet', tabs: [] },
   ];
   return { sell, setup };
@@ -121,7 +123,10 @@ export function sectionTabs(role: Role, path: string, counts: { superadmin?: boo
   if (!g || /^\/admin\/dossiers\//.test(path) || /^\/admin\/team\/partners\//.test(path)) return [];
   const tabs = g.tabs.filter((t) => t.show !== false && t.label);
   if (tabs.length < 2) return [];
-  const hit = (t: (typeof tabs)[number]) => (t.href === '/admin' ? path === '/admin' : under(path, t.href, t.exact) || (t.href === '/admin/learn' && path.startsWith('/admin/learn')));
+  // Pestañas que agrupan otras páginas: «Meter datos» (importar) y «Arreglar datos» (ordenar ciudades).
+  const ALSO: Record<string, string[]> = { '/admin/arranca': ['/admin/import'], '/admin/limpiar': ['/admin/ciudades'] };
+  const hit = (t: (typeof tabs)[number]) => (t.href === '/admin' ? path === '/admin' : under(path, t.href, t.exact) || (t.href === '/admin/learn' && path.startsWith('/admin/learn'))
+    || (ALSO[t.href] ?? []).some((p) => under(path, p)));
   // Si dos pestañas contienen la ruta, se marca la más concreta.
   const best = tabs.filter(hit).sort((a, b) => b.href.length - a.href.length)[0];
   return tabs.map((t) => ({ href: t.href, label: t.label, testid: t.testid, on: t === best }));

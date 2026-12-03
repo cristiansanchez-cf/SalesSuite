@@ -20,7 +20,7 @@ export const boardMessages = defineMessages({
     touches: (n: number) => (n === 1 ? '1 interacción' : `${n} interacciones`),
     next: 'Próximo', big: 'Grande o grupo: más plazo', empty: 'Nada aquí',
     none: 'Aún no llevas ninguna empresa. Cuando te asignen o cojas una, aparecerá aquí.',
-    deadlines: 'Plazos por tipo de cliente: Configurar → Datos del CRM → Campos.',
+    deadlines: 'Plazos por tipo de cliente: Configurar → Tu CRM → Tipos de cliente.',
   },
   en: {
     title: 'Board', eyebrow: 'CRM',
@@ -40,7 +40,7 @@ export const boardMessages = defineMessages({
     touches: (n: number) => (n === 1 ? '1 touch' : `${n} touches`),
     next: 'Next', big: 'Large or group: longer deadline', empty: 'Nothing here',
     none: 'You don’t have any companies yet. When one is assigned to you or you take one, it shows up here.',
-    deadlines: 'Deadlines per client type: Set up → CRM data → Fields.',
+    deadlines: 'Deadlines per client type: Configure → Your CRM → Client types.',
   },
   pt: {
     title: 'Quadro', eyebrow: 'CRM',
@@ -60,7 +60,7 @@ export const boardMessages = defineMessages({
     touches: (n: number) => (n === 1 ? '1 interação' : `${n} interações`),
     next: 'Próximo', big: 'Grande ou grupo: mais prazo', empty: 'Nada aqui',
     none: 'Você ainda não leva nenhuma empresa. Quando atribuírem ou você pegar uma, ela aparece aqui.',
-    deadlines: 'Prazos por tipo de cliente: Configurar → Dados do CRM → Campos.',
+    deadlines: 'Prazos por tipo de cliente: Configurar → O seu CRM → Tipos de cliente.',
   },
   ko: {
     title: '보드', eyebrow: 'CRM',
@@ -80,6 +80,6 @@ export const boardMessages = defineMessages({
     touches: (n: number) => `${n}회 연락`,
     next: '다음', big: '대형 또는 그룹: 기한 더 김', empty: '없음',
     none: '아직 담당 회사가 없습니다. 배정되거나 맡으면 여기에 나타납니다.',
-    deadlines: '고객 유형별 기한: 설정 → CRM 데이터 → 필드.',
+    deadlines: '고객 유형별 기한: 설정 → 내 CRM → 고객 유형.',
   },
 });

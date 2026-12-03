@@ -1,0 +1,12 @@
+---
+/** «Arreglar datos» (CRM, solo admins): sus dos pantallas, limpiar empresas y ordenar ciudades. */
+import { i18n } from '~/lib/i18n';
+import { shellMessages } from '~/lib/i18n/messages/shell';
+interface Props { on: 'cleanup' | 'cities' }
+const { m } = i18n(Astro, shellMessages);
+const L = m.nav;
+---
+<nav class="co-tabs mb-4" aria-label={L.dataFix} data-testid="data-fix-nav">
+  <a class="co-tab" href="/admin/limpiar" aria-current={Astro.props.on === 'cleanup' ? 'page' : undefined} data-testid="tab-cleanup">{L.cleanup}</a>
+  <a class="co-tab" href="/admin/ciudades" aria-current={Astro.props.on === 'cities' ? 'page' : undefined} data-testid="tab-cities">{L.cities}</a>
+</nav>

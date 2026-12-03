@@ -5,7 +5,8 @@
 import { defineMessages } from '../core';
 
 const es = {
-  title: 'Tu CRM en marcha',
+  title: 'Meter datos',
+  history: 'Tus importaciones: revísalas o deshazlas',
   lede: 'No metas empresas una a una. Elige cómo lo tienes ahora y en unos minutos está dentro.',
   have: (n: number) => (n ? `Ya tienes ${n} ${n === 1 ? 'empresa' : 'empresas'} en el CRM.` : 'Tu CRM está vacío: empieza por aquí.'),
   bulkTitle: 'Lo que ya tienes, de golpe',
@@ -32,7 +33,8 @@ const es = {
 export const getStartedMessages = defineMessages({
   es,
   en: {
-    title: 'Your CRM up and running',
+    title: 'Bring in data',
+    history: 'Your imports: review or undo them',
     lede: 'Do not add companies one by one. Pick how you have them now and they are in within minutes.',
     have: (n) => (n ? `You already have ${n} ${n === 1 ? 'company' : 'companies'} in the CRM.` : 'Your CRM is empty: start here.'),
     bulkTitle: 'What you already have, all at once',
@@ -54,7 +56,8 @@ export const getStartedMessages = defineMessages({
     nudge: { title: 'Already have clients somewhere else?', body: 'Upload them at once with an Excel file, dictate them or hand them to your AI: no need to add them one by one.', go: 'See how' },
   },
   pt: {
-    title: 'O seu CRM a funcionar',
+    title: 'Trazer dados',
+    history: 'As suas importações: reveja-as ou desfaça-as',
     lede: 'Não meta empresas uma a uma. Escolha como as tem agora e em poucos minutos estão dentro.',
     have: (n) => (n ? `Já tem ${n} ${n === 1 ? 'empresa' : 'empresas'} no CRM.` : 'O seu CRM está vazio: comece por aqui.'),
     bulkTitle: 'O que já tem, de uma vez',
@@ -76,7 +79,8 @@ export const getStartedMessages = defineMessages({
     nudge: { title: 'Já tem clientes noutro sítio?', body: 'Carregue-os de uma vez com um Excel, dite-os ou passe-os à sua IA: não é preciso metê-los um a um.', go: 'Ver como' },
   },
   ko: {
-    title: 'CRM 시작하기',
+    title: '데이터 가져오기',
+    history: '가져오기 기록: 확인하거나 되돌리기',
     lede: '회사를 하나씩 입력하지 마세요. 지금 가진 방식을 고르면 몇 분 안에 들어갑니다.',
     have: (n) => (n ? `CRM에 이미 ${n}개 회사가 있습니다.` : 'CRM이 비어 있습니다: 여기서 시작하세요.'),
     bulkTitle: '이미 가진 것을 한 번에',

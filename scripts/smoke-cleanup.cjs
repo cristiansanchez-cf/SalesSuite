@@ -24,9 +24,9 @@ const bg = async (pg, click) => { const n = Number(await pg.evaluate(() => docum
     await Promise.all([p.waitForURL(/ok=created/), p.click('[data-testid=new-account-form] button[type=submit]')]);
   }
 
-  // ---- Limpiar con IA (Configurar → Datos del CRM → Limpiar)
-  await p.goto(`${BASE}/admin/import`);
-  await Promise.all([p.waitForURL(/\/admin\/limpiar/), p.click('[data-testid=tab-cleanup]')]);
+  // ---- Limpiar con IA (CRM → Arreglar datos → Limpiar empresas)
+  await p.goto(`${BASE}/admin/accounts`);
+  await Promise.all([p.waitForURL(/\/admin\/limpiar/), p.click('[data-testid=tab-data-fix]')]);
   await p.click('[data-testid=cleanup-run]');
   await p.waitForSelector('[data-testid=cleanup-preview]', { timeout: 120000 });
   const groups = await p.$$eval('[data-testid=cleanup-group]', (xs) => xs.map((x) => [x.getAttribute('data-group'), x.textContent]));

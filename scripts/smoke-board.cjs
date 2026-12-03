@@ -55,14 +55,16 @@ const NAME = 'Bar Tablero Smoke';
   assert(await stageOf(adm, NAME) === 'negotiating' && (await adm.getAttribute('[data-testid=board-rep][data-name="Comercial Enjoy"]', 'aria-current')) === 'true', 'filtrado por «Comercial Enjoy»');
   if (OUT) await adm.screenshot({ path: `${OUT}/board-admin.png`, fullPage: true });
 
-  // ---- plazos por tipo de cliente (Configurar → Datos del CRM → Campos → Tipos)
+  // ---- plazos por tipo de cliente (Configurar → Tu CRM → Tipos de cliente; el plazo, en «Icono · Plazo»)
   await adm.goto(`${BASE}/admin/team/fields?de=tipos`);
   const first = adm.locator('[data-testid=kind-row]').first();
+  await first.locator('details summary').click();
   assert((await first.locator('[data-testid=kind-days]').inputValue()) === '60' && (await first.locator('[data-testid=kind-days-big]').inputValue()) === '180', 'plazos por defecto: 60 y 180 días');
   await first.locator('[data-testid=kind-days]').fill('45');
   await Promise.all([adm.waitForURL(/ok=kinds/), adm.click('[data-testid=kinds-save]')]);
   assert((await adm.locator('[data-testid=kind-row]').first().locator('[data-testid=kind-days]').inputValue()) === '45', 'plazo guardado (45 días)');
   // Se deja como estaba (los smokes comparten servidor).
+  await adm.locator('[data-testid=kind-row]').first().locator('details summary').click();
   await adm.locator('[data-testid=kind-row]').first().locator('[data-testid=kind-days]').fill('60');
   await Promise.all([adm.waitForURL(/ok=kinds/), adm.click('[data-testid=kinds-save]')]);
   await b.close();

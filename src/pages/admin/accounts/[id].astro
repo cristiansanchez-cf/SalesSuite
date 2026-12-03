@@ -373,6 +373,7 @@ const STATE_ALERT = {
                 <button type="submit" name="kind" value={k.key} class="co-btn co-btn--ghost co-btn--sm justify-start" data-confirm={`${CL.kindAsk(a.name, k.label)} ${CL.changeKindBody}`}
                   data-testid={`kind-switch-${k.key}`}><Icon name={k.icon as IconName} size={14} />{k.label}</button>
               ))}
+              {perms.manageTenant && <a class="co-meta px-2 pt-1 underline" href="/admin/team/fields?de=tipos" data-testid="kind-manage">{CL.manageKinds}</a>}
             </form>
           </details>
         )}
@@ -734,7 +735,7 @@ const STATE_ALERT = {
       <section class="co-card grid gap-4" data-testid="account-sheet" hidden={profile !== 'venue' || sheet.length === 0}>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="co-entity">{C.title}</h2>
-          {perms.manageTenant && <a class="co-meta underline" href="/admin/team/fields">{C.manage}</a>}
+          {perms.manageTenant && <a class="co-meta underline" href="/admin/team/fields?de=empresas">{C.manage}</a>}
         </div>
         {sheet.length === 0 ? <p class="co-meta">{C.noFields} {perms.manageTenant && C.noFieldsAdmin}</p>
         : canEdit ? (
