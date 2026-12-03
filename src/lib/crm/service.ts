@@ -1274,7 +1274,7 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
     const acc = await accounts.getAccount(id);
     const agency = !!acc && profileOf(await kinds(), acc.kind) === 'agency';
     for (const [k, val] of Object.entries(raw)) {
-      if (agency && !AGENCY_KEYS.has(k)) continue;
+      if (agency ? !AGENCY_KEYS.has(k) : AGENCY_KEYS.has(k) && k !== 'debt') continue;
       // Las de varios llegan juntas («club,hall»): se suman a lo que ya tenía.
       let set = false;
       for (const v of MULTI_QUAL.includes(k) ? String(val).split(',').map((x) => x.trim()) : [String(val)]) {
@@ -2132,7 +2132,7 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
    * Investiga con IA y guarda las propuestas (pendientes). `ctx`: el sector y lo que vende el equipo (del playbook).
    * `ask`: qué mirar esta vez (sin decirlo, lo de siempre del espacio).
    */
-  async function aiRun(accountId: string, ctx: { sector: ResearchInput['sector']; seller: string; clients?: string[] }, ask: { focus?: string; web?: boolean } = {}) {
+  async function aiRun(accountId: string, ctx: { sector: ResearchInput['sector']; seller: string; clients?: string[] }, ask: { focus?: string; web?: boolean; hint?: string } = {}) {
     requireUse();
     if (!ai) throw new AdminError(503, 'Falta ANTHROPIC_API_KEY en el servidor');
     const a = await accounts.getAccount(accountId);
@@ -2166,9 +2166,23 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
     // de eventos: sus preguntas no son las de un local (la IA las marcaría con las claves de un local).
     const pack = profileOf(await kinds(), a.kind) === 'venue' ? await qualPack() : null;
     const known = pack === 'nightlife' ? Object.fromEntries(Object.entries(a.qualification ?? {}).filter(([, v]) => v !== undefined)) : {};
+    // Qué es y lo que ya sabemos (lo apuntado y lo hablado, y los dominios de sus emails): así busca la empresa correcta.
+    const ks = await kinds();
+    const kindDef = ks.find((k) => k.key === a.kind);
+    const kindLabel = kindDef && kindDef.key !== BASE_KIND ? kindDef.label : null;
+    const acts = await db.listActivities(t, [accountId], 6).catch(() => []);
+    const mails = [a.email, ...(await actorsOf(accountId).catch(() => [])).map((c) => c.email)]
+      .filter((e): e is string => !!e && e.includes('@')).map((e) => e.split('@')[1]!.toLowerCase())
+      .filter((d) => !/^(gmail|hotmail|outlook|yahoo|icloud|live|msn|me)\./.test(d));
+    const context = [
+      ...a.facts.filter((f) => f.kind === 'fact' || f.kind === 'fit').slice(0, 8).map((f) => `- ${f.text}`),
+      ...acts.map((x) => x.note).filter((n): n is string => !!n).slice(0, 4).map((n) => `- ${n.slice(0, 600)}`),
+      ...(mails.length ? [`- Dominios de sus emails: ${[...new Set(mails)].join(', ')}`] : []),
+    ].join('\n').slice(0, 3000) || null;
+    const hint = (ask.hint ?? '').replace(/\s+/g, ' ').trim().slice(0, 300) || null;
     let raw: unknown;
     try {
-      raw = await ai.research({ name: a.name, city: (await zoneNameOf(a)) || null, address: a.address, website: a.website, instagram: a.instagram,
+      raw = await ai.research({ kind: kindLabel, context, hint, name: a.name, city: (await zoneNameOf(a)) || null, address: a.address, website: a.website, instagram: a.instagram,
         sector: ctx.sector, seller: ctx.seller, clients: ctx.clients ?? [], known, pack, products: await products().then((c) => (c.length ? catalogText(c) : null)).catch(() => null), country: loc.regionCode ?? null, lang: requestLocale(), legalName: legal.legalName ?? null, taxId: legal.taxId ?? null, focus: focus || null, webAudit });
     } catch (e) { console.warn('[ai-research]', e instanceof Error ? e.message : e); throw new AdminError(503, 'La IA no ha respondido; prueba en un momento', [aiReason(e)]); }
     if (!raw) throw new AdminError(503, 'La IA no ha respondido; prueba en un momento');

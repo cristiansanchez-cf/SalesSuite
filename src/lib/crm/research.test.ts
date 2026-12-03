@@ -274,3 +274,14 @@ describe('qué mirar (docs/CRM_DINAMICO.md §13)', () => {
     expect(r2.checks).toEqual([{ point: '¿Qué dicen sus reseñas?', verdict: 'unknown', detail: 'Ejemplo de prueba: no se ha comprobado.', source: null }]);
   });
 });
+
+describe('qué sabe la IA al investigar (Templeton, 3-dic-2026)', () => {
+  test('su tipo, lo apuntado y la pista del comercial van en la petición', () => {
+    const p = userPrompt({ name: 'Templeton', city: null, address: null, website: null, instagram: null, sector: null, seller: 'Enjoy', known: {},
+      kind: 'Agencia de eventos', context: '- Email de Teresa pidiendo un ice-breaking para una convención\n- Dominios de sus emails: templeton.es', hint: 'agencia de Barcelona' });
+    expect(p).toContain('Qué es (su tipo en el CRM): Agencia de eventos');
+    expect(p).toContain('agencia de Barcelona');
+    expect(p).toContain('templeton.es');
+    expect(userPrompt({ name: 'Gecko', city: null, address: null, website: null, instagram: null, sector: null, seller: 'Enjoy', known: {} })).not.toContain('su tipo en el CRM');
+  });
+});

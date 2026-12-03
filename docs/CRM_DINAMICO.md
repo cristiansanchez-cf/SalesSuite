@@ -787,7 +787,10 @@ Configurar → Tipos de cliente). Preguntas y nota (`agencyPriority`, sobre 100)
 El asistente de WhatsApp, al crear una empresa nueva («0»), contesta «Guardado» y después la busca sola: su ficha de
 Google si una de las que salen es ella (mismo nombre, y solo una) y la investigación con IA; lo encontrado llega en otro
 mensaje (qué es y cuántas propuestas hay para aceptar en su ficha). Nada de la IA se guarda sin aceptarlo. Para una que ya
-estaba: «investiga Templeton» (o «búscala», justo después de guardarla).
+estaba: «investiga Templeton» (o «búscala», justo después de guardarla). Con una pista: «investiga Templeton: agencia de
+eventos de Barcelona, web templeton.es» (lo de después de «:» o la coma). La IA busca sabiendo su tipo («Agencia de
+eventos»: no busca un local), lo apuntado (lo que sabemos, sus últimas interacciones, los dominios de sus emails) y la
+pista. Apuntar también cualifica a una agencia (sus preguntas) y crea la empresa nueva con su tipo.
 
 ## 25. Titular: razón social, CIF y grupos que se proponen
 

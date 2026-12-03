@@ -60,8 +60,8 @@ describe('la conversación', () => {
     expect(c.replies[0].text).toContain('*Salamandra* (nueva)');
   });
   test('empresa nueva: al guardar avisa de que la busca y deja la investigación para después de contestar', async () => {
-    const { ops } = fakeOps({
-      split: async () => [{ ...item('Templeton'), candidates: [] }],
+    const { ops, applied } = fakeOps({
+      split: async () => [{ ...item('Templeton', { entity: 'agency' }), candidates: [] }],
       research: async () => ({ name: 'Templeton', place: 'Barcelona', filled: [], summary: 'Agencia de eventos', open: 2 }),
     });
     const a = await run(ops, { kind: 'text', text: 'Me ha escrito Teresa de Templeton por un ice-breaking' });
@@ -69,6 +69,7 @@ describe('la conversación', () => {
     const c = await run(ops, { kind: 'button', id: 'save' }, b.state);
     expect(c.replies[0].text).toContain('Ahora busco *Templeton* en Google');
     expect(c.after?.research).toEqual({ id: 'new', name: 'Templeton' });
+    expect(applied[0][0]).toMatchObject({ create: 'Templeton', entity: 'agency' });   // se crea con el tipo de agencia (opsFor.apply)
     // Una que ya estaba en el CRM no se investiga sola.
     const { ops: old } = fakeOps({ research: async () => null });
     const d = await run(old, { kind: 'button', id: 'save' }, (await run(old, { kind: 'text', text: 'Club Sol: bien' })).state);
@@ -83,6 +84,10 @@ describe('la conversación', () => {
     const b = await run(ops, { kind: 'text', text: 'búscala' }, { step: 'saved', at: NOW.toISOString(), saved: [{ id: 't1', name: 'Templeton' }] });
     expect(b.after?.research).toEqual({ id: 't1', name: 'Templeton' });
     expect((await run(ops, { kind: 'text', text: 'investiga Nadie' })).replies[0].text).toContain('Nadie');
+    // Con pista: lo de después de «:» va a la investigación.
+    const h = await run(ops, { kind: 'text', text: 'investiga Templeton: es una agencia de eventos de Barcelona, escribe teresa@templeton.es' });
+    expect(h.after?.research).toEqual({ id: 't1', name: 'Templeton', hint: 'es una agencia de eventos de Barcelona, escribe teresa@templeton.es' });
+    expect((await run(ops, { kind: 'text', text: 'Investiga Templeton es una agencia de Barcelona' })).after?.research).toMatchObject({ id: 't1', hint: 'es una agencia de Barcelona' });
   });
   test('«Cambiar» no guarda (pregunta qué cambia); «cancelar» vuelve a empezar; lo viejo caduca', async () => {
     const { ops, applied } = fakeOps();

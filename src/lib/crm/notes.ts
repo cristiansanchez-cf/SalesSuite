@@ -88,7 +88,7 @@ const SN = { type: ['string', 'null'] } as const;
  * cualificación va como texto, con "" para «no se sabe» (sanitizeNotes ya lo trata igual que null).
  */
 const QUAL_KEYS = ['format', 'party', 'dj', 'promoters', 'nights', 'events', 'recurring', 'decider', 'screens', 'dynamics', 'scale', 'size', 'coverage', 'validate', 'debt',
-  'pstyle', 'pdyn', 'pcontent', 'pevents', 'pagent', 'dres', 'dfollow', 'dgrow', 'dstyle'] as const;
+  'pstyle', 'pdyn', 'pcontent', 'pevents', 'pagent', 'dres', 'dfollow', 'dgrow', 'dstyle', 'adyn', 'aevents', 'aresell', 'asize', 'aav', 'atype'] as const;
 export const NOTES_TOOL = {
   name: 'save_notes',
   description: 'Guarda lo dicho, separado por sitio (un elemento por sitio).',
@@ -129,7 +129,7 @@ export const NOTES_TOOL = {
             next_time: { ...SN, description: 'La hora del próximo paso en 24 h (HH:MM), solo si la dice: «a las 12» → "12:00", «a las 7 de la tarde» → "19:00", «a las 9 y media» → "09:30". null si no la dice (no inventes una).' },
             discard: { ...S, description: 'Si por lo que cuenta habría que descartar el sitio: no_fit (no encaja con lo que vendemos: p. ej. «esto no es para nosotros», «aquí no pinta nada»), not_interested (ellos han dicho que no les interesa), avoid (mejor no ir: trato malo, el dueño es un problema), closed (ha cerrado), partner (no es cliente pero puede ser una alianza: p. ej. un equipo de DJs y animación que se contrata para eventos, una tienda, un proveedor). Si no, cadena vacía "". Solo si lo dice claro: se le preguntará antes de descartar.' },
             discard_why: { ...S, description: 'Por qué, en pocas palabras y con las suyas (p. ej. «el dueño nos echó»). "" si discard es "".' },
-            entity: { ...S, description: 'Qué es este elemento: venue (un local, sala, bar, discoteca, restaurante), promoter (una promotora o colectivo que monta fiestas en salas de otros), dj (un DJ). "" si no está claro.' },
+            entity: { ...S, description: 'Qué es este elemento: venue (un local, sala, bar, discoteca, restaurante), promoter (una promotora o colectivo que monta fiestas en salas de otros), dj (un DJ), agency (una agencia de eventos o productora que monta eventos para sus clientes: convenciones, congresos, incentivos, lanzamientos, eventos de empresa). "" si no está claro.' },
             works_at: {
               type: 'array', description: 'Si es una promotora o un DJ: dónde hace fiestas o pincha. Si es un local: qué promotoras o DJs trabajan ahí. Vacío si no lo dice.',
               items: {
@@ -195,6 +195,12 @@ export const NOTES_TOOL = {
                 dfollow: { ...S, description: 'DJ: seguidores: <1k | 1-10k | 10-50k | 50k+ | "".' },
                 dgrow: { ...S, description: 'DJ: ¿quiere darse a conocer? yes | no | "".' },
                 dstyle: { ...S, description: 'DJ: estilo, mismos valores que pstyle, separados por coma. "" si no.' },
+                adyn: { ...S, description: 'AGENCIA: ¿sus clientes le piden interactividad o dinámicas (un ice-breaking, que el público participe, fotos en pantalla)? yes | partly | no | "". Si piden una dinámica para un evento concreto, yes.' },
+                aevents: { ...S, description: 'AGENCIA: eventos al año: few (menos de 5) | 5-20 | 20-50 | 50+ | "".' },
+                aresell: { ...S, description: 'AGENCIA: ¿nos metería en sus propuestas a sus clientes? yes | maybe | no | "". Solo si lo dice.' },
+                asize: { ...S, description: 'AGENCIA: aforo habitual de sus eventos: <100 | 100-500 | 500-2000 | 2000+ | "".' },
+                aav: { ...S, description: 'AGENCIA: la parte audiovisual: own (la hacen ellos, tienen realización) | provider (con un proveedor audiovisual) | none (no tienen) | "".' },
+                atype: { ...S, description: 'AGENCIA: qué eventos hace, uno o varios separados por coma: corporate (eventos de empresa) | convention (convenciones, congresos, plenarios) | incentive (incentivos) | launch (lanzamientos, presentaciones) | wedding (bodas) | festival (festivales, conciertos) | private (fiestas privadas). "" si no.' },
                 debt: { ...S, description: 'true solo si dice que tiene deudas, va a cerrar o no es viable.' },
               },
             },
@@ -214,7 +220,7 @@ Te pega o dicta un texto (puede venir de un dictado por voz, con errores) que ha
 - Lo más importante para vender ${ctx.seller} (lo que decide si encaja y cómo entrarle) va en key_facts; el resto en facts, ordenado de más a menos importante.
 - No inventes ni añadas opiniones tuyas. Si una palabra parece mal dictada y está claro qué quería decir, corrígela.
 - Lo que no es de ningún sitio concreto (ideas generales) no va en ningún elemento.
-- Cada elemento es un local, una promotora o un DJ (entity). Una promotora o un DJ es su propio elemento, aunque lo cuente al hablar de una sala: «Roneo hace los viernes en Sala X» → elemento Roneo (promoter) con works_at Sala X, fri. Sus preguntas son las de su tipo (las de PROMOTORA o DJ); a un local, las demás.
+- Cada elemento es un local, una promotora, un DJ o una agencia de eventos (entity). Una promotora o un DJ es su propio elemento, aunque lo cuente al hablar de una sala: «Roneo hace los viernes en Sala X» → elemento Roneo (promoter) con works_at Sala X, fri. Sus preguntas son las de su tipo (las de PROMOTORA, DJ o AGENCIA); a un local, las demás. Una agencia de eventos o productora que pide algo para el evento de un cliente (una convención, un congreso) es agency, no un local.
 - Las personas del sitio (dueños, socios, gerentes, encargados) van en people, con su papel y su contacto. El Instagram, LinkedIn, teléfono o email de una persona es suyo: va en la persona, nunca en los campos (fields) del sitio. Si no está claro de quién es un Instagram, no lo pongas en fields. Un «Contacto compartido» (la tarjeta de contacto que reenvía desde WhatsApp) es una persona: va en people con su nombre, su teléfono y su email tal cual, y el papel que diga («el encargado» → Encargado), en la empresa que diga. Si solo presenta a la persona, la interacción es «Nuevo contacto: Nombre (papel)», o «Nuevo contacto: Nombre» si no dice su papel (nunca «papel no indicado»).
 - Si un local trabaja con promotoras o DJs, cada uno en works_at con qué es (what). Si el texto es un informe de una empresa o un grupo con varias sociedades pero un solo local, es un solo elemento: el local.
 - La cualificación y el próximo paso, solo si lo dice claramente; si no, null. Si dice varias cosas que hacer en distintos momentos, la más cercana es el próximo paso y las demás van en later_steps (no pierdas ninguna).

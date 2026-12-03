@@ -5,6 +5,7 @@
  */
 import type { EditReader } from './edits';
 import type { AdminContext } from '../admin/auth';
+import { AdminError } from '../admin/service';
 import { cleanupContext, researchContext } from '../crm/research-context';
 import { nameScore } from '../crm/notes';
 import { env } from '../env';
@@ -62,8 +63,12 @@ export function opsFor(admin: AdminContext, o: { drafter?: Drafter | null; local
       const out = [];
       // La hora del próximo paso, en su zona horaria (la de su resumen de la mañana).
       const tz = (await admin.notifications.dailyPref().catch(() => null))?.timezone ?? 'Europe/Madrid';
+      const kinds = (rows as Array<Record<string, unknown>>).some((r) => r.entity) ? await admin.accounts.kinds().catch(() => []) : [];
       for (const r of rows as Array<Record<string, unknown>>) {
-        const { place, ...row } = r;
+        const { place, entity, ...row } = r;
+        // La empresa nueva, con el tipo de lo que es (el primero de esa ficha en el espacio); si no hay, el de siempre.
+        const kind = entity ? kinds.find((k) => k.profile === entity)?.key : undefined;
+        if (kind) row.kind = kind;
         let zoneId: string | null = null;
         if (typeof place === 'string' && place) {
           try {
@@ -77,7 +82,7 @@ export function opsFor(admin: AdminContext, o: { drafter?: Drafter | null; local
     },
     // Empresa nueva (criterio de Cristian, 3-dic-2026): su ficha de Google, si una de las que salen es ella (el nombre
     // coincide y solo una), y la investigación con IA (propone contacto y personas; nada se guarda sin aceptarlo).
-    async research(accountId) {
+    async research(accountId, hint) {
       const a = (await admin.accounts.get(accountId)).account;
       let place: string | null = null;
       let filled: string[] = [];
@@ -93,15 +98,20 @@ export function opsFor(admin: AdminContext, o: { drafter?: Drafter | null; local
       }
       let summary: string | null = null;
       let open = 0;
+      let error: string | null = null;
       if (admin.crm.hasAi()) {
         try {
-          const r = await admin.crm.aiRun(accountId, await researchContext(admin, a.segmentId));
+          const r = await admin.crm.aiRun(accountId, await researchContext(admin, a.segmentId), hint ? { hint } : {});
           summary = r.summary?.trim() || null;
           open = r.suggestions.filter((x) => x.status === 'open').length;
-        } catch (e) { console.warn('[assistant] investigar', e instanceof Error ? e.message : e); }
+        } catch (e) {
+          console.warn('[assistant] investigar', e instanceof Error ? e.message : e);
+          // Lo que se puede contar (espera, tope del día): el mensaje del CRM; lo demás, genérico.
+          error = e instanceof AdminError && e.status < 500 ? e.message : null;
+        }
       }
-      if (!place && !summary && !open && !admin.crm.hasGoogle() && !admin.crm.hasAi()) return null;
-      return { name: a.name, place, filled, summary, open };
+      if (!place && !summary && !open && !error && !admin.crm.hasGoogle() && !admin.crm.hasAi()) return null;
+      return { name: a.name, place, filled, summary, open, error };
     },
     async edit(accountId, e) {
       // Arreglar una ficha: solo lo que pide (nombre, ciudad, tipo, descartar o recuperar, con quién trabaja, una nota).
@@ -314,9 +324,9 @@ async function processInScope(d: AssistantDeps, phoneId: string, member: Member,
   if (r.after?.research && ops.research) {
     const R = r.after.research;
     const T = assistantMessages[locale as keyof typeof assistantMessages] ?? assistantMessages.es;
-    const found = await ops.research(R.id).catch((e) => { console.warn('[assistant] investigar', e instanceof Error ? e.message : e); return null; });
+    const found = await ops.research(R.id, R.hint ?? null).catch((e) => { console.warn('[assistant] investigar', e instanceof Error ? e.message : e); return null; });
     if (found) {
-      const text = found.place || found.summary || found.open ? T.researched(found.name, found) : T.researchNone(found.name);
+      const text = found.error && !found.place ? T.researchFailed(found.name, found.error) : found.place || found.summary || found.open ? T.researched(found.name, found) : T.researchNone(found.name);
       if (d.wa) { try { await send(d.wa, phoneId, m.from, { text }, T0.buttonsAsk); } catch (e) { console.error('[assistant] responder', e instanceof Error ? e.message : e); } }
       log.push({ tenantId, userId, dir: 'out', kind: 'text', text, step: r.state.step, meta: { research: true } });
     }

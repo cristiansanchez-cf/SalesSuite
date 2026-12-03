@@ -67,6 +67,13 @@ export interface ResearchInput {
   focus?: string | null;
   /** Se pidió revisar su web: lo que comprobó la app (null = no tiene web conocida). Sin pedirlo, undefined. */
   webAudit?: WebAudit | null;
+  /** Qué es en el CRM (su tipo: «Agencia de eventos», «Promotora»…), para no buscar un local cuando no lo es. */
+  kind?: string | null;
+  /** Lo que ya ha apuntado el equipo (lo que sabemos, sus últimas interacciones, los dominios de sus emails): para dar con
+   *  la empresa correcta (Templeton, 3-dic-2026: buscó un local y era una agencia de la que había un email). */
+  context?: string | null;
+  /** Lo que dice ahora quien pide investigar para encontrarla («es una agencia de eventos de Barcelona»). */
+  hint?: string | null;
 }
 export interface ResearchApi { research(input: ResearchInput): Promise<unknown> }
 
@@ -191,6 +198,9 @@ export const researchSystem = (pack?: QualPack | null, lang?: string | null) => 
 export function userPrompt(i: ResearchInput): string {
   const lines = [
     `Empresa: ${i.name}`,
+    i.kind && `Qué es (su tipo en el CRM): ${i.kind}. Busca eso, no otra cosa (si es una agencia de eventos, no es un local).`,
+    i.hint && `Lo que dice ahora el comercial para encontrarla (fiable): ${i.hint}`,
+    i.context && `Lo que ya ha apuntado el equipo de esta empresa (úsalo para dar con la correcta; un dominio de email suele ser su web):\n${i.context}`,
     i.city && `Ciudad o zona: ${i.city}`, i.address && `Dirección: ${i.address}`,
     i.website && `Web: ${i.website}`, i.instagram && `Instagram: ${i.instagram}`,
     i.legalName && `Razón social (de su aviso legal): ${i.legalName}`, i.taxId && `CIF: ${i.taxId}`,

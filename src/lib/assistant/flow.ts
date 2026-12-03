@@ -58,16 +58,17 @@ export interface AssistantOps {
    * Una empresa recién creada (criterio de Cristian, 3-dic-2026: Templeton, «que la busque él»): su ficha de Google si
    * hay una que sea ella y la investigación con IA. Va después de contestar (tarda); null si no hay con qué buscar.
    */
-  research?(accountId: string): Promise<ResearchNote | null>;
+  research?(accountId: string, hint?: string | null): Promise<ResearchNote | null>;
 }
-export interface ResearchNote { name: string; place: string | null; filled: string[]; summary: string | null; open: number }
+/** `error`: por qué no se ha podido (p. ej. «Se acaba de investigar; espera un par de minutos»). */
+export interface ResearchNote { name: string; place: string | null; filled: string[]; summary: string | null; open: number; error?: string | null }
 export interface AgendaItem { name: string; bucket: 'cooling' | 'overdue' | 'today' | 'tomorrow' | 'week'; cooling: number | null; step: string | null; at: string | null; contact: string | null }
 /** Preguntar qué toca (no es algo que apuntar). Corto y con forma de pregunta o de orden. */
 export interface Brief { name: string; discarded: boolean; next: { step: string | null; at: string | null } | null; last: Array<{ at: string; channel: string; outcome: string; note: string | null }> }
 /** «¿Qué es lo último de Soria Natural?», «¿cómo va X?», «¿qué sabemos de X?» (Teresa, 1-dic-2026: «No he sacado nada…»). */
 const BRIEF = /^[¿¡\s]*(?:(?:y\s+)?qu[eé]\s+(?:es|hay|sabemos|tenemos|ha\s+pasado)\s+(?:lo\s+[uú]ltimo\s+|de\s+nuevo\s+)?(?:de|con|sobre)|(?:c[oó]mo|qu[eé]\s+tal)\s+(?:va|vamos|est[aá]|anda|van)(?:\s+(?:con|lo\s+de))?|lo\s+[uú]ltimo\s+(?:de|con|sobre)|en\s+qu[eé]\s+(?:punto|quedamos)\s+(?:con|de|est[aá])|what(?:'s|\s+is)\s+(?:the\s+)?latest\s+(?:on|with)|how\s+is)\s+(.{2,80}?)[\s?!.]*$/iu;
 /** «Investiga Templeton», «búscala», «investígala» (Cristian, 3-dic-2026: «¿qué le digo para que investigue?»). */
-const RESEARCH = /^[¿¡\s]*(?:investiga(?:r)?(?:la|lo)?|invest[ií]ga(?:la|lo)|b[uú]sca(?:la|lo)|b[uú]scame|busca\s+(?:info(?:rmaci[oó]n)?\s+)?(?:de|sobre)|research|look\s+up|investigue|pesquisa)\b[\s:,]*(.{0,80}?)[\s?!.]*$/iu;
+const RESEARCH = /^[¿¡\s]*(?:investiga(?:r)?(?:la|lo)?|invest[ií]ga(?:la|lo)|b[uú]sca(?:la|lo)|b[uú]scame|busca\s+(?:info(?:rmaci[oó]n)?\s+)?(?:de|sobre)|research|look\s+up|investigue|pesquisa)\b[\s:,]*(.{0,380}?)[\s?!.]*$/iu;
 const AGENDA = /^[¿¡\s]*(?:(?:y\s+)?(?:qu[eé]|que)\s+(?:tengo|me\s+toca|toca|hay|tenemos)(?:\s+(?:que\s+hacer\s+)?(?:para\s+)?(?:hoy|mañana|esta\s+semana|pendiente|de\s+hoy))?|(?:mi|la)\s+agenda(?:\s+de\s+hoy)?|lo\s+de\s+hoy|pendientes(?:\s+de\s+hoy)?|agenda|what(?:'s|\s+is|\s+do\s+i\s+have)\s+(?:on\s+|for\s+)?(?:today|this\s+week)|my\s+(?:agenda|day)|o\s+que\s+(?:tenho|há)(?:\s+(?:para\s+)?(?:hoje|esta\s+semana))?|오늘\s*(?:뭐|일정|할\s*일)[^\n]{0,10})[\s?!.]*$/iu;
 /** Una empresa del recordatorio de la mañana (lo de «Hoy»), con lo justo para proponer el mensaje. */
 export interface ReminderItem {
@@ -169,6 +170,8 @@ function rowOf(p: Pending) {
     nextDays: it.nextDays, nextTime: it.nextTime ?? null, laterSteps: it.laterSteps ?? [], agreement: it.agreement ?? null, agreementPackages: it.agreementPackages ?? [], agreementPrice: it.agreementPrice ?? null, trialUntil: it.trialUntil ?? null,
     // Descartar (no les interesa, no encaja…): se ve en el resumen y se hace al pulsar Guardar; así nadie vuelve a venderles lo mismo.
     discard: it.discard ?? null, discardNote: it.discard ? it.discardWhy ?? null : null, worksAt: [], people: it.people ?? [], contact: it.contact ?? {},
+    // Qué es (una agencia, una promotora…): la empresa nueva se crea con su tipo (opsFor.apply).
+    ...(p.choice?.create && it.entity && it.entity !== 'venue' ? { entity: it.entity } : {}),
     // Dónde está la empresa nueva (lo convierte en zona opsFor.apply, como el buscador de ciudades del CRM).
     ...(p.choice?.create && p.place ? { place: p.place.v } : {}),
   };
@@ -278,7 +281,7 @@ function forwardedItem(name: string, texts: string[], today: string, channel = '
 
 export interface FlowDeps { ops: AssistantOps; now: Date; locale?: string }
 /** `after`: lo que se hace cuando ya se ha contestado (process.ts), p. ej. investigar la empresa nueva. */
-export interface FlowResult { state: State; replies: Reply[]; after?: { research?: { id: string; name: string } } }
+export interface FlowResult { state: State; replies: Reply[]; after?: { research?: { id: string; name: string; hint?: string | null } } }
 
 export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<FlowResult> {
   const T: AssistantText = assistantMessages[(d.locale ?? 'es') as keyof typeof assistantMessages] ?? assistantMessages.es;
@@ -561,10 +564,13 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     return withHeard({ state, replies: [say(c.length ? T.briefWhich(askedAbout, c.slice(0, 4).map((x) => x.name)) : T.briefNone(askedAbout))] });
   }
   // Corto (una orden, no una nota que empieza por «investigar si…»): hasta seis palabras de nombre.
-  const toResearch = !(msg.kind === 'text' && msg.forwarded) && d.ops.research && text.length <= 100 ? RESEARCH.exec(text) : null;
-  if (toResearch && (toResearch[1] ?? '').trim().split(/\s+/).length > 6) toResearch.length = 0;
+  // «investiga Templeton: es una agencia de eventos de Barcelona»: lo de después de «:» o de la coma es una pista.
+  const toResearch = !(msg.kind === 'text' && msg.forwarded) && d.ops.research && text.length <= 400 ? RESEARCH.exec(text) : null;
+  const [rName, ...rHint] = (toResearch?.[1] ?? '').split(/\s*[:,;]\s*|\s+-\s+|\s+(?=(?:es|son|que es|una|un)\s)/u);
+  if (toResearch && (rName ?? '').trim().split(/\s+/).length > 6) toResearch.length = 0;
   if (toResearch?.length) {
-    const name = (toResearch[1] ?? '').replace(/^(?:a|la|el|los|las)\s+/iu, '').trim();
+    const name = (rName ?? '').replace(/^(?:a|la|el|los|las)\s+/iu, '').trim();
+    const hint = (toResearch[1] ?? '').slice((rName ?? '').length).replace(/^[\s:,;-]+/, '').trim() || null;
     // Sin nombre («búscala»): la que se acaba de guardar.
     let hit: { id: string; name: string } | null = !name && state.step === 'saved' && state.saved.length === 1 ? state.saved[0]! : null;
     if (!hit && name) {
@@ -574,7 +580,7 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
       hit = { id: one.id, name: one.name };
     }
     if (!hit) return withHeard({ state, replies: [say(T.researchWho)] });
-    return withHeard({ state, replies: [say(T.researching(hit.name))], after: { research: hit } });
+    return withHeard({ state, replies: [say(T.researching(hit.name))], after: { research: { ...hit, ...(hint ? { hint } : {}) } } });
   }
   if (!(msg.kind === 'text' && msg.forwarded) && d.ops.agenda && text.length <= 60 && AGENDA.test(text)) {
     try { return withHeard({ state, replies: [say(T.agenda(await d.ops.agenda()))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); }

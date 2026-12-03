@@ -2,6 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { claudeNotes, fixtureNotes, matchAccounts, nameScore, NOTES_SYSTEM, NOTES_TOOL, notesSystem, notesTool, sanitizeContact, sanitizeNotes, sanitizePeople } from './notes';
 
 describe('apuntar con IA (§20)', () => {
+  test('agencia de eventos (Templeton): qué es y sus preguntas, solo con valores válidos', () => {
+    const r = sanitizeNotes({ items: [{ venue: 'Templeton', interaction: 'Email de Teresa pidiendo un ice-breaking para el plenario', facts: [], entity: 'agency',
+      qualification: { adyn: 'yes', atype: 'convention, corporate, boda', aevents: 'muchos', aav: 'provider' } }] });
+    expect(r[0]).toMatchObject({ entity: 'agency', qualification: { adyn: 'yes', atype: 'convention,corporate', aav: 'provider' } });
+    expect(r[0]!.qualification).not.toHaveProperty('aevents');
+    expect(NOTES_TOOL.input_schema.properties.items.items.properties.qualification.properties).toHaveProperty('adyn');
+  });
   test('solo lo que vale: sitio, interacción y lo que sabemos por separado, campos y cualificación permitidos', () => {
     const r = sanitizeNotes({ items: [
       { venue: '  Gecko ', interaction: 'Visita: solo observar', key_facts: ['Se llena los sábados', 'a', 'b', 'c'], facts: ['Dos pantallas pequeñas', '  ', 'DJ accesible'], fit: 'Todos los servicios', fields: [{ key: 'aforo', value: '500' }, { key: 'MAL KEY', value: 'x' }],
