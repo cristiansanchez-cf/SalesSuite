@@ -563,24 +563,42 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     if (hit) { try { return withHeard({ state, replies: [say(T.brief(await d.ops.brief(hit.id)))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); } }
     return withHeard({ state, replies: [say(c.length ? T.briefWhich(askedAbout, c.slice(0, 4).map((x) => x.name)) : T.briefNone(askedAbout))] });
   }
-  // Corto (una orden, no una nota que empieza por «investigar si…»): hasta seis palabras de nombre.
-  // «investiga Templeton: es una agencia de eventos de Barcelona»: lo de después de «:» o de la coma es una pista.
-  const toResearch = !(msg.kind === 'text' && msg.forwarded) && d.ops.research && text.length <= 400 ? RESEARCH.exec(text) : null;
-  const [rName, ...rHint] = (toResearch?.[1] ?? '').split(/\s*[:,;]\s*|\s+-\s+|\s+(?=(?:es|son|que es|una|un)\s)/u);
-  if (toResearch && (rName ?? '').trim().split(/\s+/).length > 6) toResearch.length = 0;
-  if (toResearch?.length) {
-    const name = (rName ?? '').replace(/^(?:a|la|el|los|las)\s+/iu, '').trim();
-    const hint = (toResearch[1] ?? '').slice((rName ?? '').length).replace(/^[\s:,;-]+/, '').trim() || null;
-    // Sin nombre («búscala»): la que se acaba de guardar.
-    let hit: { id: string; name: string } | null = !name && state.step === 'saved' && state.saved.length === 1 ? state.saved[0]! : null;
-    if (!hit && name) {
+  // «investiga Templeton: es una agencia de eventos…»: lo de después de «:» o de la coma es una pista. Dictado sale sin
+  // signos («Investiga... Templeton agencia de eventos de Barcelona, la que nos escribió Teresa»): el nombre son las
+  // primeras palabras que sean una empresa del CRM (de más a menos) y el resto, la pista.
+  const forwardedMsg = (msg.kind === 'text' || msg.kind === 'audio') && !!msg.forwarded;
+  const toResearch = !forwardedMsg && d.ops.research && text.length <= 400 ? RESEARCH.exec(text) : null;
+  if (toResearch) {
+    const rest = (toResearch[1] ?? '').replace(/^[\s.…:,;-]+/u, '').trim();
+    const cut = rest.search(/\s*[:;,]\s*|\s+-\s+/u);
+    const seg = (cut >= 0 ? rest.slice(0, cut) : rest).replace(/^(?:a|la|el|los|las)\s+/iu, '').trim();
+    const tail = cut >= 0 ? rest.slice(cut).replace(/^[\s:;,-]+/u, '').trim() : '';
+    const words = seg ? seg.split(/\s+/) : [];
+    let hit: { id: string; name: string } | null = null;
+    let hint: string | null = tail || null;
+    let first: Candidate[] = [];
+    for (let n = Math.min(6, words.length); n >= 1 && !hit; n--) {
+      const name = words.slice(0, n).join(' ');
       const c = await d.ops.search(name).catch(() => [] as Candidate[]);
+      if (n === Math.min(3, words.length)) first = c;
       const one = strong(c) ? c[0]! : c.find((x) => normName(x.name) === normName(name)) ?? null;
-      if (!one) return withHeard({ state, replies: [say(c.length ? T.briefWhich(name, c.slice(0, 4).map((x) => x.name)) : T.briefNone(name))] });
-      hit = { id: one.id, name: one.name };
+      if (one) {
+        hit = { id: one.id, name: one.name };
+        // La pista: todo lo dicho menos el nombre de la empresa (aunque se haya buscado con más palabras).
+        const own = one.name.split(/\s+/).length;
+        const k = normName(words.slice(0, own).join(' ')) === normName(one.name) ? own : n;
+        hint = [words.slice(k).join(' '), tail].filter(Boolean).join(', ') || null;
+      }
     }
-    if (!hit) return withHeard({ state, replies: [say(T.researchWho)] });
-    return withHeard({ state, replies: [say(T.researching(hit.name))], after: { research: { ...hit, ...(hint ? { hint } : {}) } } });
+    // Sin nombre («búscala»): la que se acaba de guardar.
+    if (!hit && !words.length && state.step === 'saved' && state.saved.length === 1) hit = state.saved[0]!;
+    if (hit) return withHeard({ state, replies: [say(T.researching(hit.name))], after: { research: { ...hit, ...(hint ? { hint } : {}) } } });
+    if (!words.length) return withHeard({ state, replies: [say(T.researchWho)] });
+    // Ninguna empresa y una frase larga: es una nota que empieza por «investigar…» (sigue como siempre).
+    if (words.length <= 4 || cut >= 0) {
+      const name = words.slice(0, 3).join(' ');
+      return withHeard({ state, replies: [say(first.length ? T.briefWhich(name, first.slice(0, 4).map((x) => x.name)) : T.briefNone(name))] });
+    }
   }
   if (!(msg.kind === 'text' && msg.forwarded) && d.ops.agenda && text.length <= 60 && AGENDA.test(text)) {
     try { return withHeard({ state, replies: [say(T.agenda(await d.ops.agenda()))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); }

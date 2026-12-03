@@ -84,6 +84,11 @@ describe('la conversación', () => {
     const b = await run(ops, { kind: 'text', text: 'búscala' }, { step: 'saved', at: NOW.toISOString(), saved: [{ id: 't1', name: 'Templeton' }] });
     expect(b.after?.research).toEqual({ id: 't1', name: 'Templeton' });
     expect((await run(ops, { kind: 'text', text: 'investiga Nadie' })).replies[0].text).toContain('Nadie');
+    // Dictado, sin signos: el nombre es lo que está en el CRM y el resto, la pista.
+    const v = await run(ops, { kind: 'audio', text: 'Investiga... Templeton Agencia de Eventos de Barcelona, la que nos escribió Teresa Gallardo' });
+    expect(v.after?.research).toEqual({ id: 't1', name: 'Templeton', hint: 'Agencia de Eventos de Barcelona, la que nos escribió Teresa Gallardo' });
+    // Una nota larga que empieza por «investigar» y no nombra una empresa del CRM sigue siendo una nota.
+    expect((await run(ops, { kind: 'text', text: 'Investigar si el Club Nuevo de la playa tiene pantalla grande' })).after).toBeUndefined();
     // Con pista: lo de después de «:» va a la investigación.
     const h = await run(ops, { kind: 'text', text: 'investiga Templeton: es una agencia de eventos de Barcelona, escribe teresa@templeton.es' });
     expect(h.after?.research).toEqual({ id: 't1', name: 'Templeton', hint: 'es una agencia de eventos de Barcelona, escribe teresa@templeton.es' });
