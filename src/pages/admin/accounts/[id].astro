@@ -263,7 +263,7 @@ const groupLocals = isGroup && pack === 'nightlife'
   : [];
 const groupBest = groupLocals.filter((l) => !l.p.out && l.p.qualified).sort((x, y) => y.p.score - x.p.score)[0] ?? null;
 // Qué se enseña como «le encaja» en cada ficha (a una promotora o un DJ no les aplica la fidelización).
-const fitKeys = (profile === 'venue' ? PACKAGES : profile === 'promoter' ? (['requests', 'screen', 'photos'] as const) : (['requests'] as const)) as readonly (keyof typeof prio.fit)[];
+const fitKeys = (profile === 'venue' ? PACKAGES : profile === 'promoter' ? (['requests', 'screen', 'photos'] as const) : profile === 'agency' ? (['screen', 'photos'] as const) : (['requests'] as const)) as readonly (keyof typeof prio.fit)[];
 const fitLabel = (k: keyof typeof prio.fit) => (profile === 'venue' ? PS.packages[k] : (PRF.packages as Record<string, string>)[k] ?? PS.packages[k]);
 const canQualify = perms.manageAccounts || !a.ownerId || a.ownerId === admin.session.userId;
 // Apuntar en el seguimiento: como antes, salvo en las bloqueadas, las de otro y las ya clientes.
@@ -304,7 +304,7 @@ const eur = (n: number) => fmt.money(Math.round(n * 100), catalog[0]?.currency ?
 // Festival: su formato (festival o estadio) o su sector («Festivales…»). Los festivales empiezan en «Pago por evento».
 const segName = segments.find((sg) => sg.id === a.segmentId);
 const isFestival = formatsOf(a.qualification).some((x) => x === 'festival' || x === 'stadium') || /festival|estadio|stadium/i.test(`${segName?.key ?? ''} ${segName?.name ?? ''}`);
-const perEvent = catalog.length > 0 && (profile === 'promoter' || isFestival);
+const perEvent = catalog.length > 0 && (profile === 'promoter' || profile === 'agency' || isFestival);
 const eventHints = perEvent ? await admin.crm.eventPrices().catch(() => []) : [];
 // En prueba: la que sigue en marcha (si pagó o se cerró con acuerdo después de empezarla, ya no).
 const openTrial = (await admin.crm.trials(id).catch(() => [])).find((x) => isOpen(x, a.wonAt)) ?? null;
@@ -530,7 +530,7 @@ const STATE_ALERT = {
         )}
       </section>
 
-      {profile === 'venue' && a.state !== 'customer' && a.state !== 'blocked' && <AiResearchCard research={aiR} canEdit={canQualify && a.state !== 'taken'} hasAi={admin.crm.hasAi()} focus={await admin.crm.researchFocus()} hasWebsite={!!a.website} isAdmin={perms.manageTenant} />}
+      {(profile === 'venue' || profile === 'agency') && a.state !== 'customer' && a.state !== 'blocked' && <AiResearchCard research={aiR} canEdit={canQualify && a.state !== 'taken'} hasAi={admin.crm.hasAi()} focus={await admin.crm.researchFocus()} hasWebsite={!!a.website} isAdmin={perms.manageTenant} />}
 
       {!qual || profile === 'investor' ? null : dive ? (a.state !== 'customer' && <DiveCard q={a.qualification as Record<string, unknown>} profile={profile} canEdit={canQualify} cooling={coolingMap.get(id) ?? null} />)
         : isGroup ? <GroupLocalesCard locales={groupLocals} /> : a.state !== 'customer' && (profile === 'venue'
@@ -808,7 +808,7 @@ const STATE_ALERT = {
           <details data-testid="hours"><summary class="co-meta cursor-pointer">{G.hours}</summary>
             <ul class="m-0 mt-2 grid gap-0.5 p-0 text-sm">{a.hours.map((h) => <li class="list-none">{h}</li>)}</ul></details>
         )}
-        {admin.crm.hasGoogle() && canQualify && profile === 'venue' && (
+        {admin.crm.hasGoogle() && canQualify && (profile === 'venue' || profile === 'agency') && (
           <div class="co-inset grid gap-2 !p-3" data-testid="google-box">
             <p class="co-row-title flex items-center gap-2"><Icon name="map-pin" size={14} />{G.title}{a.placeId && <span class="co-tag !py-0 text-[11px]" data-testid="google-chosen"><Icon name="check" size={12} />{G.chosen}</span>}</p>
             {/* Con la ficha ya elegida, buscar otra queda escondido tras «¿No es esta?» (no invita a tocar lo que está bien). */}

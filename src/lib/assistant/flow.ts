@@ -54,7 +54,13 @@ export interface AssistantOps {
   agenda?(): Promise<AgendaItem[]>;
   /** «¿Qué es lo último de X?»: lo último que pasó, el próximo paso y si está descartada. */
   brief?(accountId: string): Promise<Brief>;
+  /**
+   * Una empresa recién creada (criterio de Cristian, 3-dic-2026: Templeton, «que la busque él»): su ficha de Google si
+   * hay una que sea ella y la investigación con IA. Va después de contestar (tarda); null si no hay con qué buscar.
+   */
+  research?(accountId: string): Promise<ResearchNote | null>;
 }
+export interface ResearchNote { name: string; place: string | null; filled: string[]; summary: string | null; open: number }
 export interface AgendaItem { name: string; bucket: 'cooling' | 'overdue' | 'today' | 'tomorrow' | 'week'; cooling: number | null; step: string | null; at: string | null; contact: string | null }
 /** Preguntar qué toca (no es algo que apuntar). Corto y con forma de pregunta o de orden. */
 export interface Brief { name: string; discarded: boolean; next: { step: string | null; at: string | null } | null; last: Array<{ at: string; channel: string; outcome: string; note: string | null }> }
@@ -269,7 +275,8 @@ function forwardedItem(name: string, texts: string[], today: string, channel = '
 }
 
 export interface FlowDeps { ops: AssistantOps; now: Date; locale?: string }
-export interface FlowResult { state: State; replies: Reply[] }
+/** `after`: lo que se hace cuando ya se ha contestado (process.ts), p. ej. investigar la empresa nueva. */
+export interface FlowResult { state: State; replies: Reply[]; after?: { research?: { id: string; name: string } } }
 
 export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<FlowResult> {
   const T: AssistantText = assistantMessages[(d.locale ?? 'es') as keyof typeof assistantMessages] ?? assistantMessages.es;
@@ -322,15 +329,18 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     const out = r.filter((x) => x.ok && x.discarded).map((x) => x.name);
     if (out.length) deals.push(T.discardedSaved(out));
     const saved = r.filter((x) => x.ok && x.accountId).map((x) => ({ id: x.accountId!, name: x.name }));
-    const replies = [say([ok.length ? T.saved(ok) : '', ...deals, bad.length ? T.notSaved(bad) : ''].filter(Boolean).join('\n\n') || T.nothingLeft)];
     // Una empresa (no descartada) con preguntas sin responder: se proponen, para cualificarla en el momento.
     let ask: { id: string; name: string } | undefined;
     const one = saved.length === 1 && !r.some((x) => x.discarded) ? saved[0]! : null;
+    // Si es nueva, se busca sola (Google e IA) después de contestar: se avisa aquí y el resultado llega en otro mensaje.
+    const research = one && d.ops.research && keep.length === 1 && keep[0]!.choice!.create ? one : null;
+    if (research) deals.push(T.researching(research.name));
+    const replies = [say([ok.length ? T.saved(ok) : '', ...deals, bad.length ? T.notSaved(bad) : ''].filter(Boolean).join('\n\n') || T.nothingLeft)];
     if (one && d.ops.qualGaps && d.ops.qualifyFrom) {
       const g = await d.ops.qualGaps(one.id).catch(() => null);
       if (g?.gaps.length) { ask = one; replies.push(say(T.qualAsk(one.name, g.gaps.map(qLine)))); }
     }
-    return { state: saved.length && (d.ops.edit || ask) ? { step: 'saved', at, saved, ...(ask ? { ask } : {}) } : idle, replies };
+    return { state: saved.length && (d.ops.edit || ask) ? { step: 'saved', at, saved, ...(ask ? { ask } : {}) } : idle, replies, ...(research ? { after: { research } } : {}) };
   };
   /** Lo que cuenta, a «Apuntar». */
   const note = async (text: string, prev: Pending[] = [], literal?: string[], correction?: string): Promise<FlowResult> => {

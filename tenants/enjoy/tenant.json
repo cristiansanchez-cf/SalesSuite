@@ -4130,6 +4130,270 @@
       ]
     },
     {
+      "key": "eventos-corporativos",
+      "name": "Agencias y eventos corporativos",
+      "icon": "briefcase",
+      "image": null,
+      "description": "Agencias de eventos y productoras que montan convenciones, congresos, incentivos y lanzamientos para sus clientes. Compran por evento y pueden repetir con cada cliente nuevo.",
+      "value_prop": "El momento en que la sala entra en el evento. Un QR en la pantalla del plenario y, sin descargar nada, los asistentes suben su foto, eligen la música del ice-breaking y salen en la pantalla grande. La agencia lo controla todo desde el móvil, lo mete como una fuente más en su realización y se lleva todas las fotos, con permiso, para su cliente.",
+      "icp": "- Agencia de eventos o productora con eventos corporativos (convenciones, congresos, incentivos, lanzamientos)\n- Cuyos clientes piden interactividad o un ice-breaking al empezar una sesión\n- Con realización audiovisual propia o con proveedor (nos metemos como una fuente más)\n- Que repita: cada cliente nuevo es otro evento",
+      "disqualifiers": "- Si la idea pasa sí o sí por vídeo en directo desde cada móvil (lo que sale son fotos hechas en el momento)\n- Salas sin conexión (wifi o 4G/5G) ni ordenador para la salida de pantalla\n- Eventos sin pantalla",
+      "buying_process": "Escribe la productora o la cuenta de la agencia con un formato ya pensado para su cliente. Decide ella con su cliente; la parte técnica la valida su realización. Una llamada de quince minutos enseñando cómo se ve en pantalla suele bastar.",
+      "deal_size": "De 750 € a 1.500 € por evento según el aforo, la personalización con la marca y si hace falta técnico en sala.",
+      "sales_cycle": "Rápido: lo piden para una fecha concreta. Se cierra en días, en una llamada.",
+      "notice": "Formato recién lanzado (diciembre de 2026). Lo que sale en pantalla son fotos, no vídeo en directo: dilo pronto para que no haya malentendidos.",
+      "proposal": {
+        "blocks": {
+          "portada": {
+            "module": "portada",
+            "props": {
+              "eyebrow": "Dinámicas interactivas para eventos",
+              "title": "Que la sala entre en el evento desde el primer minuto",
+              "subtitle": "Un QR en la pantalla principal: los asistentes suben su foto, eligen la música y salen en grande. Sin descargar nada."
+            }
+          },
+          "problema": {
+            "module": "lo-que-te-pasa",
+            "props": {
+              "title": "Lo que pasa hoy",
+              "cards": [
+                {
+                  "problem": "La sesión arranca con la sala fría y mirando el móvil.",
+                  "solution": "Un ice-breaking en el que participa todo el mundo desde su asiento, con ese mismo móvil."
+                },
+                {
+                  "problem": "El público mira el escenario, pero no forma parte de él.",
+                  "solution": "Su foto, su mensaje o su canción, en la pantalla grande."
+                },
+                {
+                  "problem": "Después del evento, el cliente quiere contenido para comunicar.",
+                  "solution": "Todas las fotos, con permiso para usarlas, en un álbum para compartir."
+                }
+              ]
+            }
+          },
+          "pantalla": {
+            "module": "pantalla-en-vivo",
+            "props": {
+              "eyebrow": "En la pantalla",
+              "title": "Así se ve en el plenario",
+              "lede": "",
+              "djName": "",
+              "venueName": "{company}",
+              "scenes": [
+                {
+                  "scene": "club.idle",
+                  "label": "El QR",
+                  "says": "Se proyecta en la pantalla principal mientras suena la música. Lo escanean sin descargar ninguna app."
+                },
+                {
+                  "scene": "club.photo",
+                  "label": "Su foto",
+                  "says": "Bailando en su asiento, con su mesa, saludando al escenario: su foto sale en la pantalla grande."
+                },
+                {
+                  "scene": "club.promo",
+                  "label": "Vuestros avisos",
+                  "text": "El ice-breaking está a punto de empezar",
+                  "says": "Lanzáis anuncios a la pantalla desde el móvil, cuando queráis."
+                },
+                {
+                  "scene": "club.song",
+                  "label": "La música",
+                  "says": "La música del ice-breaking la eligen los asistentes, entre un menú cerrado de canciones si lo preferís."
+                },
+                {
+                  "scene": "club.message",
+                  "label": "Mensajes",
+                  "says": "Mensajes y dedicatorias en pantalla, si los activáis."
+                },
+                {
+                  "scene": "tp.photo",
+                  "label": "Con vuestro contenido",
+                  "says": "Intercaláis el QR y las fotos con vuestro contenido: visuales de la marca, mensajes del cliente o espacios publicitarios."
+                }
+              ]
+            }
+          },
+          "asistentes": {
+            "module": "movil-invitado",
+            "props": {
+              "eyebrow": "Los asistentes",
+              "title": "Lo que hace cada asistente",
+              "lede": "",
+              "djName": "",
+              "price": 0,
+              "ownerLabel": "Para vosotros",
+              "parts": [
+                {
+                  "title": "Lo que hace cada asistente",
+                  "steps": [
+                    {
+                      "key": "scan",
+                      "says": "Escanea el QR de la pantalla. Sin descargar nada.",
+                      "owner": "Participa toda la sala, desde su asiento"
+                    },
+                    {
+                      "key": "form",
+                      "label": "Su foto",
+                      "says": "Sube su foto compartiendo cómo lo está viviendo.",
+                      "owner": "Al enviarla da su consentimiento para que se use"
+                    },
+                    {
+                      "key": "live",
+                      "says": "Sale en la pantalla principal.",
+                      "owner": "Moderación automática, o en una bandeja para que vuestro equipo la apruebe antes"
+                    },
+                    {
+                      "key": "songs",
+                      "label": "Su canción",
+                      "says": "Pide la canción del ice-breaking.",
+                      "owner": "Podéis fijar un menú cerrado de canciones"
+                    },
+                    {
+                      "key": "album",
+                      "says": "Todas las fotos quedan en un álbum.",
+                      "owner": "Para compartir con los asistentes y publicar en la comunicación de vuestro cliente"
+                    }
+                  ]
+                }
+              ],
+              "photos": []
+            }
+          },
+          "por-dentro": {
+            "module": "tabs-experiencias",
+            "props": {
+              "eyebrow": "Por dentro",
+              "title": "Encaja en vuestra realización",
+              "tabs": [
+                {
+                  "label": "Por dentro",
+                  "title": "Una fuente más en vuestra mesa",
+                  "body": "Vuestro equipo de realización la mete como una fuente más: un portátil con internet conectado a la mesa. O llevamos nosotros toda la experiencia.",
+                  "bullets": [
+                    "Compatible con prácticamente cualquier proveedor audiovisual.",
+                    "Controláis la pantalla en todo momento desde el móvil.",
+                    "Necesitamos conexión en la sala (wifi o 4G/5G) y un ordenador para la salida de pantalla.",
+                    "Dejamos preparada una versión de respaldo por si la conexión falla.",
+                    "Lo que sale son fotos hechas en el momento, no vídeo en directo desde cada móvil."
+                  ]
+                }
+              ]
+            }
+          },
+          "precio": {
+            "module": "pricing",
+            "props": {
+              "eyebrow": "Cómo empezamos",
+              "title": "Propuesta para {company}",
+              "subtitle": "Lo dejamos preparado con vosotros sobre vuestro formato antes del evento.",
+              "features": [
+                "QR, fotos, música y mensajes en la pantalla principal",
+                "Moderación automática o con bandeja de aprobación",
+                "Anuncios y contenido de la marca intercalados",
+                "Álbum con todas las fotos al terminar",
+                "Versión de respaldo por si falla la conexión"
+              ],
+              "smallPrint": "Por evento: de 750 € a 1.500 € según el aforo, la personalización con la marca y si necesitáis técnico en sala."
+            }
+          },
+          "hablemos": {
+            "module": "portada",
+            "props": {
+              "eyebrow": "Hablemos",
+              "title": "¿Cuántos asistentes y en qué fecha?",
+              "subtitle": "Con eso lo ajustamos sobre vuestro formato en una llamada de quince minutos.",
+              "ctas": [
+                {
+                  "label": "Contestar",
+                  "href": "mailto:info@enjoytheclub.es",
+                  "variant": "primary"
+                }
+              ]
+            }
+          }
+        },
+        "modes": {
+          "full": [
+            "portada",
+            "problema",
+            "pantalla",
+            "asistentes",
+            "por-dentro",
+            "precio",
+            "hablemos"
+          ],
+          "visual": [
+            "pantalla",
+            "asistentes",
+            "por-dentro",
+            "precio"
+          ]
+        },
+        "max": {
+          "full": 7,
+          "visual": 4
+        },
+        "fromAccount": {
+          "match": {
+            "profile": [
+              "agency"
+            ]
+          }
+        }
+      },
+      "modules": [
+        {
+          "module_key": "pantalla-en-vivo",
+          "priority": 1,
+          "fit": "La pantalla del plenario: el QR, las fotos, la música y vuestros avisos."
+        },
+        {
+          "module_key": "movil-invitado",
+          "priority": 1,
+          "fit": "Lo que hace cada asistente y lo que significa para la agencia."
+        },
+        {
+          "module_key": "tabs-experiencias",
+          "priority": 2,
+          "fit": "Cómo encaja en su realización audiovisual."
+        }
+      ],
+      "personas": [
+        {
+          "key": "agencia-productora",
+          "name": "Productor/a o cuenta de la agencia",
+          "role": "decisor",
+          "goals": "Que el evento de su cliente salga redondo y tenga algo que contar.",
+          "pains": "Arrancar una sesión con la sala fría; encontrar una dinámica nueva que no complique la realización.",
+          "kpis": "Que su cliente repita.",
+          "objections": [
+            "tiempo"
+          ],
+          "how_to_approach": "Llega con un formato ya pensado: enséñale en quince minutos cómo se ve en pantalla y ajústalo al suyo.",
+          "avoid": "Prometer vídeo en directo desde cada móvil.",
+          "can_help": "Lo mete en la propuesta a su cliente.",
+          "can_block": "Si le complica la realización.",
+          "angles": []
+        },
+        {
+          "key": "agencia-realizacion",
+          "name": "Realización o proveedor audiovisual",
+          "role": "influenciador",
+          "goals": "Que todo entre limpio en la mesa.",
+          "pains": "Fuentes que fallan en directo.",
+          "kpis": null,
+          "objections": [],
+          "how_to_approach": "Es una fuente más: un portátil con internet a la mesa, y una versión de respaldo.",
+          "avoid": null,
+          "can_help": "Valida la parte técnica.",
+          "can_block": "Si no ve clara la conexión.",
+          "angles": []
+        }
+      ]
+    },
+    {
       "key": "bodas",
       "name": "Bodas",
       "description": "Para 2027 (Q2–Q3). Hoy es el sector del que menos sabemos: no es prioridad.",
@@ -4548,6 +4812,26 @@
       "kind": "Activación de marca",
       "quote_only": true,
       "note": "Desde 3.000 € · la lleva fundador, no el equipo comercial"
+    },
+    {
+      "label": "Evento corporativo",
+      "amount": 750,
+      "currency": "EUR",
+      "period": "event",
+      "segment": "eventos-corporativos",
+      "kind": "Evento",
+      "default": true,
+      "note": "Desde 750 € según el aforo"
+    },
+    {
+      "label": "Evento con marca y técnico en sala",
+      "amount": 1500,
+      "currency": "EUR",
+      "period": "event",
+      "segment": "eventos-corporativos",
+      "kind": "Evento",
+      "default": false,
+      "note": "Personalización con la marca y técnico en sala"
     }
   ],
   "coupons": [

@@ -59,6 +59,22 @@ describe('la conversación', () => {
     const c = await run(ops, { kind: 'text', text: '0' }, a.state);
     expect(c.replies[0].text).toContain('*Salamandra* (nueva)');
   });
+  test('empresa nueva: al guardar avisa de que la busca y deja la investigación para después de contestar', async () => {
+    const { ops } = fakeOps({
+      split: async () => [{ ...item('Templeton'), candidates: [] }],
+      research: async () => ({ name: 'Templeton', place: 'Barcelona', filled: [], summary: 'Agencia de eventos', open: 2 }),
+    });
+    const a = await run(ops, { kind: 'text', text: 'Me ha escrito Teresa de Templeton por un ice-breaking' });
+    const b = await run(ops, { kind: 'text', text: '0' }, a.state);
+    const c = await run(ops, { kind: 'button', id: 'save' }, b.state);
+    expect(c.replies[0].text).toContain('Ahora busco *Templeton* en Google');
+    expect(c.after?.research).toEqual({ id: 'new', name: 'Templeton' });
+    // Una que ya estaba en el CRM no se investiga sola.
+    const { ops: old } = fakeOps({ research: async () => null });
+    const d = await run(old, { kind: 'button', id: 'save' }, (await run(old, { kind: 'text', text: 'Club Sol: bien' })).state);
+    expect(d.after).toBeUndefined();
+    expect(d.replies[0].text).not.toContain('Google');
+  });
   test('«Cambiar» no guarda (pregunta qué cambia); «cancelar» vuelve a empezar; lo viejo caduca', async () => {
     const { ops, applied } = fakeOps();
     const a = await run(ops, { kind: 'text', text: 'Club Sol: bien' });

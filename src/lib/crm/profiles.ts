@@ -34,12 +34,29 @@ export const DJ_WEIGHTS = { dres: 40, dfollow: 25, dgrow: 20, dstyle: 15 } as co
 /** El caché que se le supone por sus seguidores. */
 export const CACHE_OF: Record<keyof typeof DJ_OPTIONS.dfollow, 'small' | 'medium' | 'big'> = { '<1k': 'small', '1-10k': 'small', '10-50k': 'medium', '50k+': 'big' };
 
+/**
+ * Agencia de eventos o productora (criterio de Cristian, 3-dic-2026: Templeton, una agencia de Barcelona que pedía una
+ * dinámica de ice-breaking para el plenario de una convención). Compra por evento para sus clientes y puede repetir.
+ * Lo que importa: si sus clientes le piden interactividad, cuántos eventos hace, si nos metería en sus propuestas, el
+ * aforo y si tiene la parte audiovisual resuelta (una fuente más en su realización). Qué eventos hace: varios a la vez,
+ * informa pero no puntúa.
+ */
+export const AGENCY_TYPES = ['corporate', 'convention', 'incentive', 'launch', 'wedding', 'festival', 'private'] as const;
+export const AGENCY_OPTIONS = {
+  adyn: { yes: 1, partly: 0.5, no: 0 },                          // ¿sus clientes le piden interactividad o dinámicas?
+  aevents: { few: 0.15, '5-20': 0.5, '20-50': 0.8, '50+': 1 },   // eventos al año
+  aresell: { yes: 1, maybe: 0.5, no: 0 },                        // ¿nos metería en sus propuestas?
+  asize: { '<100': 0.3, '100-500': 0.8, '500-2000': 1, '2000+': 1 }, // aforo habitual
+  aav: { own: 1, provider: 0.8, none: 0.5 },                     // audiovisual: propio, proveedor o ninguno
+} as const;
+export const AGENCY_WEIGHTS = { adyn: 30, aevents: 25, aresell: 20, asize: 15, aav: 10 } as const;
+
 /** Valores válidos de cada clave (para validar lo que llega de la ficha o de la IA). */
 export const PROFILE_VALUES: Record<string, readonly string[]> = {
-  pstyle: STYLES, dstyle: STYLES,
-  ...Object.fromEntries(Object.entries({ ...PROMOTER_OPTIONS, ...DJ_OPTIONS }).map(([k, v]) => [k, Object.keys(v)])),
+  pstyle: STYLES, dstyle: STYLES, atype: AGENCY_TYPES,
+  ...Object.fromEntries(Object.entries({ ...PROMOTER_OPTIONS, ...DJ_OPTIONS, ...AGENCY_OPTIONS }).map(([k, v]) => [k, Object.keys(v)])),
 };
-export const PROFILE_MULTI = ['pstyle', 'dstyle'];
+export const PROFILE_MULTI = ['pstyle', 'dstyle', 'atype'];
 
 /**
  * Estilos propios («añadir más», criterio de Cristian): lo que se escribe a mano (p. ej. «Flamenco»), de 2 a 30
@@ -110,3 +127,20 @@ export function djPriority(q: Q): Priority {
     fit: { screen: null, requests, photos: null, loyalty: null } };
 }
 
+
+/** Qué le encaja a una agencia: la pantalla y las dinámicas (lo que piden sus clientes), las fotos y el álbum (el
+ *  contenido para su cliente) y las canciones (si hay música en el evento). */
+export function agencyPriority(q: Q): Priority {
+  const k = kills(q);
+  const r = score([
+    { key: 'adyn', weight: AGENCY_WEIGHTS.adyn, f: pick(AGENCY_OPTIONS.adyn, q.adyn) },
+    { key: 'aevents', weight: AGENCY_WEIGHTS.aevents, f: pick(AGENCY_OPTIONS.aevents, q.aevents) },
+    { key: 'aresell', weight: AGENCY_WEIGHTS.aresell, f: pick(AGENCY_OPTIONS.aresell, q.aresell) },
+    { key: 'asize', weight: AGENCY_WEIGHTS.asize, f: pick(AGENCY_OPTIONS.asize, q.asize) },
+    { key: 'aav', weight: AGENCY_WEIGHTS.aav, f: pick(AGENCY_OPTIONS.aav, q.aav) },
+  ]);
+  const screen: Fit = q.adyn === 'yes' ? 'yes' : q.adyn === 'partly' ? 'maybe' : q.adyn === 'no' ? 'no' : null;
+  const photos: Fit = q.adyn === 'yes' || q.aresell === 'yes' ? 'yes' : q.adyn == null && q.aresell == null ? null : 'maybe';
+  return { ...r, out: k.length > 0, kills: k, score: k.length ? 0 : r.score, max: k.length ? 0 : r.max, kind: null,
+    fit: { screen, requests: null, photos, loyalty: null } };
+}

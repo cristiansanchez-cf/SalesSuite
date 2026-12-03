@@ -4,7 +4,7 @@
  * Algunas noches / No)…»). Mismas palabras que la tarjeta de cualificación de la ficha.
  */
 import { DJ, FORMATS, OPTIONS, PARTY, SIZES, kindOfFormats, formatsOf, type Qualification } from './priority';
-import { DJ_OPTIONS, PROMOTER_OPTIONS, STYLES } from './profiles';
+import { AGENCY_TYPES, DJ_OPTIONS, PROMOTER_OPTIONS, STYLES } from './profiles';
 import type { Profile } from '../accounts/types';
 import { priorityMessages } from '../i18n/messages/priority';
 import { profilesMessages } from '../i18n/messages/profiles';
@@ -89,6 +89,9 @@ export function qualQuestions(profile: Profile, q: Qualification | Record<string
   let list: QualQuestion[];
   if (profile === 'promoter') {
     list = (['pdyn', 'pevents', 'pstyle', 'pcontent', 'pagent'] as const).filter((k) => k in PROMOTER_OPTIONS || k === 'pstyle').map((k) => (k === 'pstyle' ? style(k) : prof(k)));
+  } else if (profile === 'agency') {
+    list = [...(['adyn', 'aevents', 'aresell', 'asize', 'aav'] as const).map((k) => prof(k)),
+      { field: 'atype', question: PRF.atype, options: opts(PRF.atypes as Record<string, string>, AGENCY_TYPES) }];
   } else if (profile === 'dj') {
     list = (['dres', 'dfollow', 'dgrow', 'dstyle'] as const).filter((k) => k in DJ_OPTIONS || k === 'dstyle').map((k) => (k === 'dstyle' ? style(k) : prof(k)));
   } else {

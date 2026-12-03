@@ -773,6 +773,21 @@ reserva, historial, próximo paso, personas, «Trabaja con», propuestas); por e
 suscriban y un porcentaje de lo que genere cada sala los primeros 6 meses. Haría falta llevar qué salas trae cada
 promotora y engancharlo con Comisiones.
 
+### Agencia de eventos o productora (3-dic-2026)
+Criterio de Cristian (Templeton, agencia de Barcelona que pedía un ice-breaking para el plenario de una convención): un
+cliente nuevo que compra **por evento** para sus clientes y puede repetir. Ficha `agency` (se elige al crear el tipo en
+Configurar → Tipos de cliente). Preguntas y nota (`agencyPriority`, sobre 100):
+- ¿Sus clientes le piden interactividad o dinámicas? (30) · Eventos al año (25) · ¿Nos metería en sus propuestas? (20) ·
+  Aforo habitual (15) · La parte audiovisual: la hacen ellos, con proveedor o no tienen (10).
+- Qué eventos hace (corporativos, convenciones, incentivos, lanzamientos, bodas, festivales, fiestas privadas): varios a
+  la vez; informa, no puntúa.
+- Como un local: Google Maps y «Investigar con IA» (sin proponer preguntas de local). Precio por evento.
+- Su propuesta: sector `eventos-corporativos` de Enjoy (se elige solo desde una agencia).
+
+El asistente de WhatsApp, al crear una empresa nueva («0»), contesta «Guardado» y después la busca sola: su ficha de
+Google si una de las que salen es ella (mismo nombre, y solo una) y la investigación con IA; lo encontrado llega en otro
+mensaje (qué es y cuántas propuestas hay para aceptar en su ficha). Nada de la IA se guarda sin aceptarlo.
+
 ## 25. Titular: razón social, CIF y grupos que se proponen
 
 Idea de Cristian: la sociedad que hay detrás de un local suele estar en el aviso legal, la privacidad o los términos de su

@@ -5,7 +5,8 @@
  */
 import type { EditReader } from './edits';
 import type { AdminContext } from '../admin/auth';
-import { cleanupContext } from '../crm/research-context';
+import { cleanupContext, researchContext } from '../crm/research-context';
+import { nameScore } from '../crm/notes';
 import { env } from '../env';
 import { claudeDrafter, fixtureDrafter, type Drafter } from './draft';
 import type { Inbound, WhatsApp } from '../leads/whatsapp';
@@ -73,6 +74,34 @@ export function opsFor(admin: AdminContext, o: { drafter?: Drafter | null; local
         out.push({ ...row, tz, ...(zoneId ? { zoneId } : {}) });
       }
       return admin.crm.notesApply(out);
+    },
+    // Empresa nueva (criterio de Cristian, 3-dic-2026): su ficha de Google, si una de las que salen es ella (el nombre
+    // coincide y solo una), y la investigación con IA (propone contacto y personas; nada se guarda sin aceptarlo).
+    async research(accountId) {
+      const a = (await admin.accounts.get(accountId)).account;
+      let place: string | null = null;
+      let filled: string[] = [];
+      if (admin.crm.hasGoogle() && !a.placeId) {
+        try {
+          const same = (await admin.crm.googleCandidates(accountId)).filter((c) => nameScore(a.name, c.name) >= 0.9);
+          if (same.length === 1) {
+            const r = await admin.crm.googleApply(accountId, same[0]!.placeId);
+            place = same[0]!.address ?? same[0]!.name;
+            filled = r.filled;
+          }
+        } catch (e) { console.warn('[assistant] google', e instanceof Error ? e.message : e); }
+      }
+      let summary: string | null = null;
+      let open = 0;
+      if (admin.crm.hasAi()) {
+        try {
+          const r = await admin.crm.aiRun(accountId, await researchContext(admin, a.segmentId));
+          summary = r.summary?.trim() || null;
+          open = r.suggestions.filter((x) => x.status === 'open').length;
+        } catch (e) { console.warn('[assistant] investigar', e instanceof Error ? e.message : e); }
+      }
+      if (!place && !summary && !open && !admin.crm.hasGoogle() && !admin.crm.hasAi()) return null;
+      return { name: a.name, place, filled, summary, open };
     },
     async edit(accountId, e) {
       // Arreglar una ficha: solo lo que pide (nombre, ciudad, tipo, descartar o recuperar, con quién trabaja, una nota).
@@ -281,6 +310,17 @@ async function processInScope(d: AssistantDeps, phoneId: string, member: Member,
     }
   }
   for (const reply of r.replies) log.push({ tenantId, userId, dir: 'out', kind: reply.buttons?.length ? 'buttons' : 'text', text: reply.text, step: r.state.step, meta: reply.buttons?.length ? { buttons: reply.buttons.map((b) => b.title) } : {} });
+  // Lo que va después de contestar: investigar la empresa nueva (tarda) y mandar lo encontrado en otro mensaje.
+  if (r.after?.research && ops.research) {
+    const R = r.after.research;
+    const T = assistantMessages[locale as keyof typeof assistantMessages] ?? assistantMessages.es;
+    const found = await ops.research(R.id).catch((e) => { console.warn('[assistant] investigar', e instanceof Error ? e.message : e); return null; });
+    if (found) {
+      const text = found.place || found.summary || found.open ? T.researched(found.name, found) : T.researchNone(found.name);
+      if (d.wa) { try { await send(d.wa, phoneId, m.from, { text }, T0.buttonsAsk); } catch (e) { console.error('[assistant] responder', e instanceof Error ? e.message : e); } }
+      log.push({ tenantId, userId, dir: 'out', kind: 'text', text, step: r.state.step, meta: { research: true } });
+    }
+  }
   // Con hora de cada uno, en orden (lo que manda y luego lo que se le contesta).
   const t0 = Date.now();
   await logQuietly(d.learning ?? null, log.map((x, i) => ({ ...x, at: new Date(t0 + i).toISOString() })));

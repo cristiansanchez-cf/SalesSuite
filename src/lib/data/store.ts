@@ -449,7 +449,7 @@ export function freshDemoDb(): DemoDb {
     account_link: [],
     crm_import: [],
     tenant_feature: [{ tenant_id: ENJOY, decks: true }],
-    crm_settings: [{ tenant_id: ENJOY, priority_weights: {}, qualification: 'nightlife', kinds: [{ key: 'company', label: 'Empresa', plural: 'Empresas', icon: 'building2' }, { key: 'dj', label: 'DJ o artista', plural: 'DJs', icon: 'music', profile: 'dj' }, { key: 'promotora', label: 'Promotora', plural: 'Promotoras', icon: 'ticket', profile: 'promoter' }, { key: 'marca', label: 'Marca', plural: 'Marcas', icon: 'star' }, { key: 'inversor', label: 'Inversor', plural: 'Inversores', icon: 'briefcase', profile: 'investor' }] },
+    crm_settings: [{ tenant_id: ENJOY, priority_weights: {}, qualification: 'nightlife', kinds: [{ key: 'company', label: 'Empresa', plural: 'Empresas', icon: 'building2' }, { key: 'dj', label: 'DJ o artista', plural: 'DJs', icon: 'music', profile: 'dj' }, { key: 'promotora', label: 'Promotora', plural: 'Promotoras', icon: 'ticket', profile: 'promoter' }, { key: 'marca', label: 'Marca', plural: 'Marcas', icon: 'star' }, { key: 'agencia', label: 'Agencia de eventos', plural: 'Agencias de eventos', icon: 'briefcase', profile: 'agency' }, { key: 'inversor', label: 'Inversor', plural: 'Inversores', icon: 'briefcase', profile: 'investor' }] },
       // Con DEMO_DIVING=1, el espacio de prueba («re-tema») es como Oquea: cualificación de buceo y sus tres tipos (§47).
       ...(process.env.DEMO_DIVING === '1' ? [{ tenant_id: ALT, priority_weights: {}, qualification: 'diving', kinds: [
         { key: 'company', label: 'Centro u operador', plural: 'Centros y operadores', icon: 'anchor', profile: 'venue' },

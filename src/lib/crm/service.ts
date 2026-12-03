@@ -37,7 +37,8 @@ import type { AccountMove } from '../accounts/types';
 import { pathForParts, planPath, SPAIN_NAME } from '../accounts/spain';
 import { claudeResearch, fixtureResearch, readResearch, sanitizeResearch, type AiResearch, type ResearchApi, type ResearchInput } from './research';
 import { NO_PACK_QUAL, normalizePack, type QualPack } from './pack';
-import { MAX_CUSTOM_STYLES, PROFILE_MULTI, cleanStyle, customStyles, isCustomStyle } from './profiles';
+import { AGENCY_OPTIONS, MAX_CUSTOM_STYLES, PROFILE_MULTI, cleanStyle, customStyles, isCustomStyle } from './profiles';
+const AGENCY_KEYS = new Set([...Object.keys(AGENCY_OPTIONS), 'atype', 'debt']);
 import { CRITERIA, MULTI_QUAL, QUAL_VALUES, coolingDays, formatsOf, multiOf, setQual, validQual, type Format, normalizeWeights, type Qualification, type Weights } from './priority';
 import { CHANNELS, OUTCOMES, dueBucket, suggestNext, type Activity, type Channel, type DueBucket, type NextStep } from './followup';
 import { slugKey } from './fields';
@@ -1269,7 +1270,11 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
       if (marked.length) { try { await accounts.qualify(id, q as Qualification); } catch (e) { mapError(e); } }
       return marked;
     }
+    // Una agencia de eventos tiene sus propias preguntas: lo que la IA saque con las claves de un local no se le marca.
+    const acc = await accounts.getAccount(id);
+    const agency = !!acc && profileOf(await kinds(), acc.kind) === 'agency';
     for (const [k, val] of Object.entries(raw)) {
+      if (agency && !AGENCY_KEYS.has(k)) continue;
       // Las de varios llegan juntas («club,hall»): se suman a lo que ya tenía.
       let set = false;
       for (const v of MULTI_QUAL.includes(k) ? String(val).split(',').map((x) => x.trim()) : [String(val)]) {
@@ -2157,8 +2162,9 @@ export function createCrmService(db: CrmDb, accounts: AccountsDb, admin: AdminDb
     const focus = ask.focus !== undefined ? cleanFocus(ask.focus) : base.focus;
     const webOn = ask.web ?? base.web;
     const webAudit: WebAudit | null | undefined = !webOn ? undefined : a.website ? await site.audit(a.website).catch(() => unreachable(a.website!)) : null;
-    // Sin cualificación en el espacio (§45), la IA no propone criterios: solo contacto y personas.
-    const pack = await qualPack();
+    // Sin cualificación en el espacio (§45), la IA no propone criterios: solo contacto y personas. Tampoco en una agencia
+    // de eventos: sus preguntas no son las de un local (la IA las marcaría con las claves de un local).
+    const pack = profileOf(await kinds(), a.kind) === 'venue' ? await qualPack() : null;
     const known = pack === 'nightlife' ? Object.fromEntries(Object.entries(a.qualification ?? {}).filter(([, v]) => v !== undefined)) : {};
     let raw: unknown;
     try {

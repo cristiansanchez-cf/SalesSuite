@@ -1,6 +1,6 @@
 /** La nota de una empresa según la ficha de su tipo (§24): local (criterios configurables), promotora o DJ. */
 import type { Profile } from '../accounts/types';
-import { djPriority, promoterPriority } from './profiles';
+import { agencyPriority, djPriority, promoterPriority } from './profiles';
 import { priorityOf, type Priority, type Weights } from './priority';
 import { diveScore, instructorScore } from './diving';
 import type { QualPack } from './pack';
@@ -31,5 +31,5 @@ export function priorityFor(q: object | null | undefined, profile: Profile, segm
   // Un inversor (docs/DECKS.md) no se cualifica como cliente: sin nota.
   if (profile === 'investor') return NO_PRIORITY;
   if (pack === 'diving') return divePriority(v, profile);
-  return profile === 'promoter' ? promoterPriority(v) : profile === 'dj' ? djPriority(v) : priorityOf(v, segmentKey, weights);
+  return profile === 'promoter' ? promoterPriority(v) : profile === 'dj' ? djPriority(v) : profile === 'agency' ? agencyPriority(v) : priorityOf(v, segmentKey, weights);
 }

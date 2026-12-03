@@ -6,23 +6,26 @@
  * Estilo: varios a la vez (✓) y «Añadir» uno propio.
  */
 import type { Priority } from '~/lib/crm/priority';
-import { CACHE_OF, DJ_OPTIONS, PROMOTER_OPTIONS, STYLES, MAX_CUSTOM_STYLES, customStyles, offStyle } from '~/lib/crm/profiles';
+import { AGENCY_OPTIONS, AGENCY_TYPES, CACHE_OF, DJ_OPTIONS, PROMOTER_OPTIONS, STYLES, MAX_CUSTOM_STYLES, customStyles, offStyle } from '~/lib/crm/profiles';
 import { i18n } from '~/lib/i18n';
 import { profilesMessages } from '~/lib/i18n/messages/profiles';
 import { priorityMessages } from '~/lib/i18n/messages/priority';
 
-interface Props { profile: 'promoter' | 'dj'; q: Record<string, unknown>; p: Priority; canEdit: boolean }
+interface Props { profile: 'promoter' | 'dj' | 'agency'; q: Record<string, unknown>; p: Priority; canEdit: boolean }
 const { profile, q, p, canEdit } = Astro.props;
 const { m: PM, locale } = i18n(Astro, profilesMessages);
 const R = priorityMessages[locale];
-const styleKey = profile === 'promoter' ? 'pstyle' : 'dstyle';
-const keys = profile === 'promoter' ? (Object.keys(PROMOTER_OPTIONS) as Array<keyof typeof PROMOTER_OPTIONS>) : (Object.keys(DJ_OPTIONS) as Array<keyof typeof DJ_OPTIONS>);
+// Agencia (eventos y productoras): en vez de estilo, qué eventos hace (varios a la vez; informa, no puntúa).
+const agency = profile === 'agency';
+const styleKey = profile === 'promoter' ? 'pstyle' : agency ? 'atype' : 'dstyle';
+const keys: string[] = Object.keys(profile === 'promoter' ? PROMOTER_OPTIONS : agency ? AGENCY_OPTIONS : DJ_OPTIONS);
+const multiOpts: Array<{ v: string; label: string }> = agency ? AGENCY_TYPES.map((v) => ({ v, label: (PM.atypes as Record<string, string>)[v] ?? v })) : STYLES.map((v) => ({ v, label: PM.styles[v] }));
 const styles = Array.isArray(q[styleKey]) ? (q[styleKey] as string[]) : q[styleKey] ? [String(q[styleKey])] : [];
-const mine = customStyles(q, styleKey);
+const mine = agency ? [] : customStyles(q, styleKey as 'pstyle' | 'dstyle');
 const part = (k: string) => p.parts.find((x) => x.key === k);
 const pts = (k: string) => { const x = part(k); return x ? (x.points === null ? `${R.unknown} / ${x.weight}` : `${Number.isInteger(x.points) ? x.points : x.points.toFixed(1).replace('.', ',')} / ${x.weight}`) : ''; };
 // Cada pregunta con sus opciones (fuera de la plantilla: los tipos genéricos no van dentro del HTML).
-const rows = keys.map((k) => { const [label, opts] = PM.q[k] as unknown as [string, Record<string, string>]; return { k: k as string, label, opts }; });
+const rows = keys.map((k) => { const [label, opts] = (PM.q as unknown as Record<string, [string, Record<string, string>]>)[k]!; return { k: k as string, label, opts }; });
 const cache = profile === 'dj' && typeof q.dfollow === 'string' && q.dfollow in CACHE_OF ? CACHE_OF[q.dfollow as keyof typeof CACHE_OF] : null;
 ---
 <section id="qual" class="co-card grid gap-4" data-testid="qualification" data-profile={profile} data-score={p.score} data-out={p.out ? 'true' : 'false'}>
@@ -39,20 +42,20 @@ const cache = profile === 'dj' && typeof q.dfollow === 'string' && q.dfollow in 
     <fieldset class="grid gap-3" disabled={!canEdit}>
       <div class="grid gap-1.5" data-criterion={styleKey}>
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <span class="co-row-title">{PM.style} <span class="co-meta font-normal">· {PM.styleHint}</span></span>
+          <span class="co-row-title">{agency ? PM.atype : PM.style} <span class="co-meta font-normal">· {PM.styleHint}</span></span>
           <span class="co-meta tabular-nums">{pts(styleKey)}</span>
         </div>
         <div class="flex flex-wrap gap-2">
-          {STYLES.map((s) => <button type="submit" name="set" value={`${styleKey}:${s}`} class="co-chip qual-multi" data-multi aria-pressed={styles.includes(s) ? 'true' : 'false'} data-testid={`qual-${styleKey}-${s}`}>{PM.styles[s]}</button>)}
+          {multiOpts.map(({ v: s, label }) => <button type="submit" name="set" value={`${styleKey}:${s}`} class="co-chip qual-multi" data-multi aria-pressed={styles.includes(s) ? 'true' : 'false'} data-testid={`qual-${styleKey}-${s}`}>{label}</button>)}
           {mine.map((s) => <button type="submit" name="set" value={`${styleKey}:${s}`} class="co-chip qual-multi" data-multi aria-pressed="true" data-testid="qual-style-custom">{s}</button>)}
         </div>
-        {canEdit && mine.length < MAX_CUSTOM_STYLES && (
+        {canEdit && !agency && mine.length < MAX_CUSTOM_STYLES && (
           <div class="flex flex-wrap items-center gap-2" data-add-style>
             <input class="co-input !h-9 !w-48" name="styleOther" maxlength="30" placeholder={PM.styleOtherPh} aria-label={PM.styleOther} data-add-input data-testid="qual-style-other" />
             <button type="submit" name="set" value={`${styleKey}:+`} class="co-btn co-btn--ghost co-btn--sm" data-add-btn data-testid="qual-style-add">+ {PM.styleAdd}</button>
           </div>
         )}
-        {offStyle(q, styleKey) && <p class="co-tag co-tag--danger m-0 w-fit" data-testid="qual-offstyle">{PM.offStyle}</p>}
+        {!agency && offStyle(q, styleKey as 'pstyle' | 'dstyle') && <p class="co-tag co-tag--danger m-0 w-fit" data-testid="qual-offstyle">{PM.offStyle}</p>}
       </div>
       {rows.map(({ k, label, opts }) => {
         return (
