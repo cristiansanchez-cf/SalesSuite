@@ -66,6 +66,8 @@ export interface AgendaItem { name: string; bucket: 'cooling' | 'overdue' | 'tod
 export interface Brief { name: string; discarded: boolean; next: { step: string | null; at: string | null } | null; last: Array<{ at: string; channel: string; outcome: string; note: string | null }> }
 /** «¿Qué es lo último de Soria Natural?», «¿cómo va X?», «¿qué sabemos de X?» (Teresa, 1-dic-2026: «No he sacado nada…»). */
 const BRIEF = /^[¿¡\s]*(?:(?:y\s+)?qu[eé]\s+(?:es|hay|sabemos|tenemos|ha\s+pasado)\s+(?:lo\s+[uú]ltimo\s+|de\s+nuevo\s+)?(?:de|con|sobre)|(?:c[oó]mo|qu[eé]\s+tal)\s+(?:va|vamos|est[aá]|anda|van)(?:\s+(?:con|lo\s+de))?|lo\s+[uú]ltimo\s+(?:de|con|sobre)|en\s+qu[eé]\s+(?:punto|quedamos)\s+(?:con|de|est[aá])|what(?:'s|\s+is)\s+(?:the\s+)?latest\s+(?:on|with)|how\s+is)\s+(.{2,80}?)[\s?!.]*$/iu;
+/** «Investiga Templeton», «búscala», «investígala» (Cristian, 3-dic-2026: «¿qué le digo para que investigue?»). */
+const RESEARCH = /^[¿¡\s]*(?:investiga(?:r)?(?:la|lo)?|invest[ií]ga(?:la|lo)|b[uú]sca(?:la|lo)|b[uú]scame|busca\s+(?:info(?:rmaci[oó]n)?\s+)?(?:de|sobre)|research|look\s+up|investigue|pesquisa)\b[\s:,]*(.{0,80}?)[\s?!.]*$/iu;
 const AGENDA = /^[¿¡\s]*(?:(?:y\s+)?(?:qu[eé]|que)\s+(?:tengo|me\s+toca|toca|hay|tenemos)(?:\s+(?:que\s+hacer\s+)?(?:para\s+)?(?:hoy|mañana|esta\s+semana|pendiente|de\s+hoy))?|(?:mi|la)\s+agenda(?:\s+de\s+hoy)?|lo\s+de\s+hoy|pendientes(?:\s+de\s+hoy)?|agenda|what(?:'s|\s+is|\s+do\s+i\s+have)\s+(?:on\s+|for\s+)?(?:today|this\s+week)|my\s+(?:agenda|day)|o\s+que\s+(?:tenho|há)(?:\s+(?:para\s+)?(?:hoje|esta\s+semana))?|오늘\s*(?:뭐|일정|할\s*일)[^\n]{0,10})[\s?!.]*$/iu;
 /** Una empresa del recordatorio de la mañana (lo de «Hoy»), con lo justo para proponer el mensaje. */
 export interface ReminderItem {
@@ -557,6 +559,22 @@ export async function handle(d: FlowDeps, msg: Incoming, prev: State): Promise<F
     const hit = strong(c) ? c[0]! : c.find((x) => normName(x.name) === normName(askedAbout)) ?? null;
     if (hit) { try { return withHeard({ state, replies: [say(T.brief(await d.ops.brief(hit.id)))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); } }
     return withHeard({ state, replies: [say(c.length ? T.briefWhich(askedAbout, c.slice(0, 4).map((x) => x.name)) : T.briefNone(askedAbout))] });
+  }
+  // Corto (una orden, no una nota que empieza por «investigar si…»): hasta seis palabras de nombre.
+  const toResearch = !(msg.kind === 'text' && msg.forwarded) && d.ops.research && text.length <= 100 ? RESEARCH.exec(text) : null;
+  if (toResearch && (toResearch[1] ?? '').trim().split(/\s+/).length > 6) toResearch.length = 0;
+  if (toResearch?.length) {
+    const name = (toResearch[1] ?? '').replace(/^(?:a|la|el|los|las)\s+/iu, '').trim();
+    // Sin nombre («búscala»): la que se acaba de guardar.
+    let hit: { id: string; name: string } | null = !name && state.step === 'saved' && state.saved.length === 1 ? state.saved[0]! : null;
+    if (!hit && name) {
+      const c = await d.ops.search(name).catch(() => [] as Candidate[]);
+      const one = strong(c) ? c[0]! : c.find((x) => normName(x.name) === normName(name)) ?? null;
+      if (!one) return withHeard({ state, replies: [say(c.length ? T.briefWhich(name, c.slice(0, 4).map((x) => x.name)) : T.briefNone(name))] });
+      hit = { id: one.id, name: one.name };
+    }
+    if (!hit) return withHeard({ state, replies: [say(T.researchWho)] });
+    return withHeard({ state, replies: [say(T.researching(hit.name))], after: { research: hit } });
   }
   if (!(msg.kind === 'text' && msg.forwarded) && d.ops.agenda && text.length <= 60 && AGENDA.test(text)) {
     try { return withHeard({ state, replies: [say(T.agenda(await d.ops.agenda()))] }); } catch { return withHeard({ state, replies: [say(T.failedOne)] }); }

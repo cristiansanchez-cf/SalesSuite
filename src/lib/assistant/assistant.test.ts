@@ -75,6 +75,15 @@ describe('la conversación', () => {
     expect(d.after).toBeUndefined();
     expect(d.replies[0].text).not.toContain('Google');
   });
+  test('«investiga Templeton» la investiga (y «búscala» la recién guardada)', async () => {
+    const { ops } = fakeOps({ search: async (q) => (/templeton/i.test(q) ? [cand('t1', 'Templeton', 1)] : []), research: async () => null });
+    const a = await run(ops, { kind: 'text', text: 'Investiga Templeton' });
+    expect(a.replies[0].text).toContain('Ahora busco *Templeton*');
+    expect(a.after?.research).toEqual({ id: 't1', name: 'Templeton' });
+    const b = await run(ops, { kind: 'text', text: 'búscala' }, { step: 'saved', at: NOW.toISOString(), saved: [{ id: 't1', name: 'Templeton' }] });
+    expect(b.after?.research).toEqual({ id: 't1', name: 'Templeton' });
+    expect((await run(ops, { kind: 'text', text: 'investiga Nadie' })).replies[0].text).toContain('Nadie');
+  });
   test('«Cambiar» no guarda (pregunta qué cambia); «cancelar» vuelve a empezar; lo viejo caduca', async () => {
     const { ops, applied } = fakeOps();
     const a = await run(ops, { kind: 'text', text: 'Club Sol: bien' });
