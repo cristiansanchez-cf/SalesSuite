@@ -33,6 +33,7 @@ describe('directo desde los móviles', () => {
     expect(m.props.note).toMatch(/plan B/);
     const corp = t.market.find((s: { key: string }) => s.key === 'eventos-corporativos');
     expect(corp.proposal.modes.full).toContain('directo');
+    expect(corp.proposal.modes.visual).toContain('directo');
     expect(corp.proposal.blocks.directo.module).toBe('directo-moviles');
   });
 });

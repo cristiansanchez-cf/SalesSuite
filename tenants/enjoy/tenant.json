@@ -4350,6 +4350,7 @@
           ],
           "visual": [
             "pantalla",
+            "directo",
             "asistentes",
             "por-dentro",
             "precio"
@@ -4357,7 +4358,7 @@
         },
         "max": {
           "full": 8,
-          "visual": 4
+          "visual": 5
         },
         "fromAccount": {
           "match": {
