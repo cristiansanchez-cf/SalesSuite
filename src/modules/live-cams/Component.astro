@@ -25,6 +25,9 @@ const first = part ? all.findIndex((s) => s.key === steps[0]?.key) : 0;
 const heading = part && part.n > 1 ? part.title : t(title);
 const sub = part && part.n > 1 ? undefined : lede;
 const showNote = note && (!part || part.n === part.of);
+// Lo que se sube en «Personaliza» (fotos, vídeo, logo) entra en las cámaras si el bloque no trae fotos propias.
+const media = ctx.media ?? {};
+const camPhotos = photos.length ? photos : (media.photos ?? []);
 ---
 <div data-module="live-cams" class:list={['live-cams', part && 'live-cams--part']} data-autoplay={autoplay || part ? '1' : '0'}>
   <Section tone="surface">
@@ -50,7 +53,7 @@ const showNote = note && (!part || part.n === part.of);
         {showNote && <p class="lcx-note">{t(note!)}</p>}
       </div>
       <div class="lcx-device">
-        <Stage eventName={t(eventName)} people={people} cams={cams} photos={photos} qrImage={qrImage} float={!!part} />
+        <Stage eventName={t(eventName)} people={people} cams={cams} photos={camPhotos} video={media.video} logo={media.logo} qrImage={qrImage} float={!!part} />
       </div>
     </div>
   </Section>

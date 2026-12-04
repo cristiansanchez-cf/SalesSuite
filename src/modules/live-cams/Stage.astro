@@ -2,12 +2,14 @@
 /**
  * El directo desde los móviles, dibujado (diseños «Live cams» del lienzo de Enjoy): la pantalla grande, la ventana de
  * realización y el móvil de un asistente. client.ts enciende cada estado (data-step en .lc-stage) y mueve el dedo.
- * Las cámaras son fotos (si las hay) con un poco de movimiento, o siluetas; nunca vídeo de nadie real.
+ * Las cámaras son fotos (las del bloque o, si no, las que se suben a la propuesta en «Personaliza») con un poco de
+ * movimiento, o personas ilustradas. Con un vídeo subido, la cámara del asistente (la que sale al final) lo reproduce
+ * sin sonido; con un logo, sale arriba en la pantalla en lugar del nombre del evento.
  */
 import Cam from './Cam.astro';
 
-interface Props { eventName: string; people: string[]; cams: number; photos: string[]; qrImage?: string; float?: boolean }
-const { eventName, people, cams, photos, qrImage, float = false } = Astro.props;
+interface Props { eventName: string; people: string[]; cams: number; photos: string[]; video?: string | null; logo?: string | null; qrImage?: string; float?: boolean }
+const { eventName, people, cams, photos, video, logo, qrImage, float = false } = Astro.props;
 const n = Math.max(1, Math.min(4, cams));
 const onScreen = people.slice(0, n);
 const queue = people.slice(n, n + 4).concat(['Irene · Legal', 'David · Retail', 'Sara · Atención al cliente', 'Iván · Datos']).slice(0, 4);
@@ -19,7 +21,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
 <div class:list={['lc-stage', float && 'lc-stage--float']} data-step="invite" data-n={n} aria-hidden="true">
   <!-- La pantalla grande -->
   <div class="lc-tv">
-    <div class="lc-tv__top"><span class="lc-tv__event">{eventName.toUpperCase()}</span><span class="lc-tv__live"><i></i><span><b>LIVE · CÁMARAS</b><small>DESDE LA SALA</small></span></span><span class="lc-tv__brand">enjoy the club</span></div>
+    <div class="lc-tv__top"><span class="lc-tv__event">{logo ? <img class="lc-tv__logo" src={logo} alt="" /> : eventName.toUpperCase()}</span><span class="lc-tv__live"><i></i><span><b>LIVE · CÁMARAS</b><small>DESDE LA SALA</small></span></span><span class="lc-tv__brand">enjoy the club</span></div>
     <div class="lc-tvs lc-tvs--invite">
       <p class="lc-tvs__title">Tu cámara en la pantalla grande</p>
       <div class="lc-qr lc-qr--big">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake"></span>}</div>
@@ -27,7 +29,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
     <div class="lc-tvs lc-tvs--cams">
       {onScreen.map((name, i) => (
         <div class="lc-cam" data-slot={i} style={`--i:${i}`}>
-          <Cam src={pic(i)} i={i} />
+          <Cam src={pic(i)} video={i === last ? video : null} i={i} />
           <span class="lc-badge"><em>{initial(name)}</em>{name}</span>
         </div>
       ))}
@@ -91,7 +93,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
       </div>
     </div>
     <div class="lc-ph lc-ph--line">
-      <span class="lc-ph__cam"><Cam src={pic(last)} i={last} /></span>
+      <span class="lc-ph__cam"><Cam src={pic(last)} video={video} i={last} /></span>
       <span class="lc-pill"><i></i>Cámara encendida · aún no en pantalla</span>
       <p class="lc-big">3.º</p>
       <p class="lc-mid">en la cola de la pantalla grande</p>
@@ -99,7 +101,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
       <span class="lc-btn lc-btn--ghost">Salir de la cola</span>
     </div>
     <div class="lc-ph lc-ph--live">
-      <span class="lc-ph__cam"><Cam src={pic(last)} i={last} /></span>
+      <span class="lc-ph__cam"><Cam src={pic(last)} video={video} i={last} /></span>
       <span class="lc-frame"></span>
       <span class="lc-pill lc-pill--pink"><i></i>EN DIRECTO EN LA PANTALLA GRANDE</span>
       <p class="lc-big lc-big--time" data-timer>0:00</p>
@@ -107,7 +109,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
       <span class="lc-btn lc-btn--ghost">Apagar mi cámara</span>
     </div>
     <div class="lc-ph lc-ph--after">
-      <span class="lc-done"><Cam src={pic(last)} i={last} /></span>
+      <span class="lc-done"><Cam src={pic(last)} video={video} i={last} /></span>
       <b class="lc-done__h">Has salido en la pantalla grande</b>
       <small class="lc-done__s">24 segundos delante de toda la sala. El vídeo no se ha grabado.</small>
       <span class="lc-btn lc-btn--lime">Manda también una foto</span>
@@ -124,6 +126,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
   .lc-tv { position: absolute; left: 0; top: 0; width: 84cqw; aspect-ratio: 16 / 9; border-radius: 1.6cqw; overflow: hidden; background: radial-gradient(60% 70% at 70% 30%, #2a1238, #08030c 70%);
     box-shadow: 0 0 0 .6cqw #16131b, 0 3cqw 8cqw rgba(0,0,0,.55); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; container-type: inline-size; }
   .lc-tv__top { position: absolute; inset: 2.4cqw 2.8cqw auto; display: flex; align-items: center; justify-content: space-between; font-size: 1.7cqw; font-weight: 800; letter-spacing: .06em; z-index: 3; }
+  .lc-tv__logo { display: block; height: 3cqw; max-width: 18cqw; object-fit: contain; }
   .lc-tv__brand { font-style: italic; letter-spacing: 0; text-transform: lowercase; opacity: .9; }
   .lc-tv__live { display: none; align-items: center; gap: .9cqw; padding: .6cqw 1.4cqw; border-radius: 99px; background: rgba(8,3,12,.88); border: 1px solid rgba(255,255,255,.16); }
   .lc-tv__live i { width: 1.2cqw; height: 1.2cqw; border-radius: 99px; background: var(--pk); box-shadow: 0 0 1.2cqw var(--pk); animation: lc-pulse 1.6s ease-in-out infinite; }

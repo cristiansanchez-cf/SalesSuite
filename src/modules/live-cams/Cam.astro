@@ -2,10 +2,10 @@
 /**
  * Lo que «se ve» en la cámara de un móvil cuando no hay fotos: una persona ilustrada, de cintura para arriba, con el
  * fondo de una sala con luces (desenfocadas). Variantes por índice: tono, peinado, y si saluda con la mano.
- * Nunca es vídeo de nadie real.
+ * Con `video` (el que se sube a la propuesta), lo reproduce sin sonido.
  */
-interface Props { src?: string; i: number; class?: string }
-const { src, i, class: cls } = Astro.props;
+interface Props { src?: string; video?: string | null; i: number; class?: string }
+const { src, video, i, class: cls } = Astro.props;
 const HUES = ['#5ab8ff', '#b06cff', '#ff8ad8', '#ffb86b', '#6ef0c2', '#ff9f5a'];
 const SKIN = ['#e0b394', '#a8755a', '#f1c9a8', '#7a4e3a', '#c99474', '#efc19c'];
 const HAIR = ['#2a1a14', '#111', '#6b4423', '#1a1a1a', '#b5793e', '#3a2418'];
@@ -19,7 +19,7 @@ const longHair = i % 3 === 1;
 const id = `lcg${Math.random().toString(36).slice(2, 8)}`;
 const dx = [0, -4, 3, -2, 4, -3][i % 6]!;
 ---
-{src ? <img class:list={['lc-art', cls]} src={src} alt="" /> : (
+{video ? <video class:list={['lc-art', cls]} src={video} poster={src} autoplay muted loop playsinline preload="metadata"></video> : src ? <img class:list={['lc-art', cls]} src={src} alt="" /> : (
   <svg class:list={['lc-art', cls]} viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d22" /><stop offset="1" stop-color={hue} stop-opacity=".55" /></linearGradient>

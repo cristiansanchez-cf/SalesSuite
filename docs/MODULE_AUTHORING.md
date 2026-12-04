@@ -105,7 +105,8 @@ la foto de después), la ventana de realización (EN PANTALLA / EN COLA, «Poner
 asistente (tarjeta «Ponme en pantalla», consentimiento de tres líneas + 18+, «3.º en la cola», «EN DIRECTO EN LA
 PANTALLA GRANDE» con contador, «Has salido en la pantalla grande» + «Manda también una foto»). Seis pasos; en
 presentación, dos diapositivas. Props: `eventName`, `people`, `cams`, `photos` (simulan las cámaras con un leve
-movimiento; sin fotos, siluetas), `qrImage`, `badge` y `note`.
+movimiento; sin fotos, personas ilustradas), `qrImage`, `badge` y `note`. Lo subido en «Personaliza» entra solo:
+sus fotos (si `photos` va vacío), su vídeo (sin sonido, en la cámara del asistente) y su logo (arriba en la pantalla).
 
 - Es un **módulo nuevo** sobre la plataforma: el copy por defecto no dice que ya esté en uso ni habla de «beta». La
   `note` del catálogo de Enjoy dice cómo se activa (ensayo técnico, técnico en sala, plan B con fotos).
