@@ -1,0 +1,47 @@
+---
+/**
+ * Lo que «se ve» en la cámara de un móvil cuando no hay fotos: una persona ilustrada, de cintura para arriba, con el
+ * fondo de una sala con luces (desenfocadas). Variantes por índice: tono, peinado, y si saluda con la mano.
+ * Nunca es vídeo de nadie real.
+ */
+interface Props { src?: string; i: number; class?: string }
+const { src, i, class: cls } = Astro.props;
+const HUES = ['#5ab8ff', '#b06cff', '#ff8ad8', '#ffb86b', '#6ef0c2', '#ff9f5a'];
+const SKIN = ['#e0b394', '#a8755a', '#f1c9a8', '#7a4e3a', '#c99474', '#efc19c'];
+const HAIR = ['#2a1a14', '#111', '#6b4423', '#1a1a1a', '#b5793e', '#3a2418'];
+const SHIRT = ['#2d3a5c', '#e8e4dc', '#3c2a4d', '#1e4a4a', '#5c2d2d', '#24242c'];
+const hue = HUES[i % HUES.length]!;
+const skin = SKIN[i % SKIN.length]!;
+const hair = HAIR[i % HAIR.length]!;
+const shirt = SHIRT[i % SHIRT.length]!;
+const wave = i % 2 === 0;
+const longHair = i % 3 === 1;
+const id = `lcg${Math.random().toString(36).slice(2, 8)}`;
+const dx = [0, -4, 3, -2, 4, -3][i % 6]!;
+---
+{src ? <img class:list={['lc-art', cls]} src={src} alt="" /> : (
+  <svg class:list={['lc-art', cls]} viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140d22" /><stop offset="1" stop-color={hue} stop-opacity=".55" /></linearGradient>
+      <radialGradient id={`${id}f`} cx=".45" cy=".45" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".28" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
+      <filter id={`${id}x`}><feGaussianBlur stdDeviation="3" /></filter>
+    </defs>
+    <rect width="90" height="160" fill={`url(#${id}b)`} />
+    <g filter={`url(#${id}x)`} opacity=".9">
+      <circle cx="14" cy="22" r="7" fill="#ffd27a" /><circle cx="76" cy="14" r="9" fill="#ff27bb" opacity=".8" /><circle cx="70" cy="58" r="5" fill={hue} />
+      <circle cx="10" cy="70" r="6" fill={hue} opacity=".7" /><circle cx="44" cy="8" r="4" fill="#fff" opacity=".6" /><circle cx="84" cy="96" r="6" fill="#ffd27a" opacity=".6" />
+    </g>
+    <g transform={`translate(${dx} 0)`}>
+      {wave && <path d="M70 160 L66 118 Q64 98 70 86 L74 70" stroke={shirt} stroke-width="11" stroke-linecap="round" fill="none" />}
+      {wave && <g><ellipse cx="75" cy="64" rx="6.5" ry="8" fill={skin} /><rect x="70" y="52" width="2.6" height="9" rx="1.3" fill={skin} /><rect x="73.2" y="50" width="2.6" height="10" rx="1.3" fill={skin} /><rect x="76.4" y="51" width="2.6" height="9" rx="1.3" fill={skin} /><rect x="79.2" y="55" width="2.4" height="7" rx="1.2" fill={skin} /></g>}
+      <path d="M6 160 C8 126 24 112 45 112 C66 112 82 126 84 160 Z" fill={shirt} />
+      <rect x="39" y="96" width="12" height="20" rx="5" fill={skin} />
+      {longHair && <path d="M30 74 C26 92 27 106 32 113 L39 111 L38 82 Z M60 74 C64 92 63 106 58 113 L51 111 L52 82 Z" fill={hair} />}
+      <ellipse cx="45" cy="80" rx="15" ry="18.5" fill={skin} />
+      <ellipse cx="45" cy="80" rx="15" ry="18.5" fill={`url(#${id}f)`} />
+      <path d={longHair ? 'M29 82 C27 62 38 56 46 56 C56 56 64 62 61 82 C58 70 50 66 44 66 C38 66 32 72 29 82 Z' : 'M30 76 C30 62 38 58 46 58 C56 58 62 64 60 76 C56 68 50 66 45 66 C39 66 34 69 30 76 Z'} fill={hair} />
+      <path d="M39 89 Q45 94 51 89" stroke="#5a2a2a" stroke-width="1.6" fill="none" stroke-linecap="round" />
+      <circle cx="39.5" cy="80" r="1.5" fill="#2a1a14" /><circle cx="50.5" cy="80" r="1.5" fill="#2a1a14" />
+    </g>
+  </svg>
+)}

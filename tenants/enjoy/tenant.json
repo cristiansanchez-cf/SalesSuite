@@ -292,6 +292,25 @@
       }
     },
     {
+      "key": "directo-moviles",
+      "block_type": "live-cams",
+      "name": "Directo desde los móviles",
+      "description": "Los asistentes salen en directo en la pantalla grande desde su móvil (solo vídeo, sin sonido; no se graba) y el operador elige quién sale. Módulo nuevo.",
+      "default_price": null,
+      "currency": "EUR",
+      "props": {
+        "eyebrow": "Directo desde los móviles",
+        "title": "La sala, en la pantalla grande, desde sus propios móviles",
+        "lede": "Escanean el QR, encienden la cámara y saludan desde su asiento. Solo vídeo, sin sonido, y nada sale sin que lo elija el operador.",
+        "badge": "Módulo nuevo",
+        "eventName": "Convención anual",
+        "cams": 3,
+        "photos": [],
+        "note": "Módulo nuevo sobre la plataforma que ya funciona en eventos. Se activa con garantías: ensayo técnico con vuestro equipo y 20–30 móviles, un técnico nuestro en sala y plan B automático con fotos si la red falla.",
+        "autoplay": true
+      }
+    },
+    {
       "key": "tabs-experiencias",
       "block_type": "tabs-showcase",
       "name": "Experiencias en directo",
@@ -4137,11 +4156,11 @@
       "description": "Agencias de eventos y productoras que montan convenciones, congresos, incentivos y lanzamientos para sus clientes. Compran por evento y pueden repetir con cada cliente nuevo.",
       "value_prop": "El momento en que la sala entra en el evento. Un QR en la pantalla del plenario y, sin descargar nada, los asistentes suben su foto, eligen la música del ice-breaking y salen en la pantalla grande. La agencia lo controla todo desde el móvil, lo mete como una fuente más en su realización y se lleva todas las fotos, con permiso, para su cliente.",
       "icp": "- Agencia de eventos o productora con eventos corporativos (convenciones, congresos, incentivos, lanzamientos)\n- Cuyos clientes piden interactividad o un ice-breaking al empezar una sesión\n- Con realización audiovisual propia o con proveedor (nos metemos como una fuente más)\n- Que repita: cada cliente nuevo es otro evento",
-      "disqualifiers": "- Si la idea pasa sí o sí por vídeo en directo desde cada móvil (lo que sale son fotos hechas en el momento)\n- Salas sin conexión (wifi o 4G/5G) ni ordenador para la salida de pantalla\n- Eventos sin pantalla",
+      "disqualifiers": "- Si quieren vídeo en directo desde cada móvil con sonido, o grabado (el directo es solo vídeo, sin sonido, y no se graba)\n- Salas sin conexión (wifi o 4G/5G) ni ordenador para la salida de pantalla\n- Eventos sin pantalla",
       "buying_process": "Escribe la productora o la cuenta de la agencia con un formato ya pensado para su cliente. Decide ella con su cliente; la parte técnica la valida su realización. Una llamada de quince minutos enseñando cómo se ve en pantalla suele bastar.",
       "deal_size": "De 750 € a 1.500 € por evento según el aforo, la personalización con la marca y si hace falta técnico en sala.",
       "sales_cycle": "Rápido: lo piden para una fecha concreta. Se cierra en días, en una llamada.",
-      "notice": "Formato recién lanzado (diciembre de 2026). Lo que sale en pantalla son fotos, no vídeo en directo: dilo pronto para que no haya malentendidos.",
+      "notice": "Formato recién lanzado (diciembre de 2026). Lo de siempre son fotos, mensajes y música en pantalla. El directo desde los móviles es un módulo nuevo: véndelo como tal (no como algo que ya está en uso), con sus garantías (ensayo técnico, técnico en sala, plan B con fotos).",
       "proposal": {
         "blocks": {
           "portada": {
@@ -4214,6 +4233,10 @@
                 }
               ]
             }
+          },
+          "directo": {
+            "module": "directo-moviles",
+            "props": {}
           },
           "asistentes": {
             "module": "movil-invitado",
@@ -4319,6 +4342,7 @@
             "portada",
             "problema",
             "pantalla",
+            "directo",
             "asistentes",
             "por-dentro",
             "precio",
@@ -4332,7 +4356,7 @@
           ]
         },
         "max": {
-          "full": 7,
+          "full": 8,
           "visual": 4
         },
         "fromAccount": {

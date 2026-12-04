@@ -1,0 +1,228 @@
+---
+/**
+ * El directo desde los móviles, dibujado (diseños «Live cams» del lienzo de Enjoy): la pantalla grande, la ventana de
+ * realización y el móvil de un asistente. client.ts enciende cada estado (data-step en .lc-stage) y mueve el dedo.
+ * Las cámaras son fotos (si las hay) con un poco de movimiento, o siluetas; nunca vídeo de nadie real.
+ */
+import Cam from './Cam.astro';
+
+interface Props { eventName: string; people: string[]; cams: number; photos: string[]; qrImage?: string; float?: boolean }
+const { eventName, people, cams, photos, qrImage, float = false } = Astro.props;
+const n = Math.max(1, Math.min(4, cams));
+const onScreen = people.slice(0, n);
+const queue = people.slice(n, n + 4).concat(['Irene · Legal', 'David · Retail', 'Sara · Atención al cliente', 'Iván · Datos']).slice(0, 4);
+const last = n - 1;
+const me = onScreen[last]!;
+const pic = (i: number) => (photos.length ? photos[i % photos.length] : undefined);
+const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
+---
+<div class:list={['lc-stage', float && 'lc-stage--float']} data-step="invite" data-n={n} aria-hidden="true">
+  <!-- La pantalla grande -->
+  <div class="lc-tv">
+    <div class="lc-tv__top"><span class="lc-tv__event">{eventName.toUpperCase()}</span><span class="lc-tv__live"><i></i><span><b>LIVE · CÁMARAS</b><small>DESDE LA SALA</small></span></span><span class="lc-tv__brand">enjoy the club</span></div>
+    <div class="lc-tvs lc-tvs--invite">
+      <p class="lc-tvs__title">Tu cámara en la pantalla grande</p>
+      <div class="lc-qr lc-qr--big">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake"></span>}</div>
+    </div>
+    <div class="lc-tvs lc-tvs--cams">
+      {onScreen.map((name, i) => (
+        <div class="lc-cam" data-slot={i} style={`--i:${i}`}>
+          <Cam src={pic(i)} i={i} />
+          <span class="lc-badge"><em>{initial(name)}</em>{name}</span>
+        </div>
+      ))}
+      <div class="lc-qrmini"><span>SAL EN PANTALLA</span><div class="lc-qr">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake"></span>}</div></div>
+    </div>
+    <div class="lc-tvs lc-tvs--photo">
+      <div class="lc-cam lc-cam--photo"><Cam src={pic(n)} i={n + 1} /><span class="lc-badge"><em>{initial(me)}</em>{me} · también una foto</span></div>
+    </div>
+  </div>
+
+  <!-- La ventana de realización (un segundo monitor) -->
+  <div class="lc-desk">
+    <div class="lc-desk__bar"><b>Cámaras en directo</b><span class="lc-desk__ev"><i></i>Evento en directo</span><span class="lc-desk__out">Salida NDI · 1920×1080</span></div>
+    <p class="lc-desk__h">EN PANTALLA</p>
+    <div class="lc-desk__slots">
+      {onScreen.map((name, i) => (
+        <div class="lc-slot" data-slot={i}>
+          <span class="lc-slot__th"><Cam src={pic(i)} i={i} /></span>
+          <span class="lc-slot__t"><b>{name}</b><small>en pantalla 0:{String(24 - i * 6).padStart(2, '0')}</small></span>
+          <span class="lc-slot__free">Libre</span>
+        </div>
+      ))}
+    </div>
+    <p class="lc-desk__h">EN COLA · CÁMARA ENCENDIDA · 8 <small>nada sale sin vosotros</small></p>
+    <ul class="lc-desk__q">
+      {[me, ...queue].slice(0, 4).map((name, i) => (
+        <li data-q={i}>
+          <span class="lc-slot__th"><Cam src={pic(i === 0 ? last : n + i)} i={i === 0 ? last : n + i} /></span>
+          <span class="lc-slot__t"><b>{name}</b><small>{i === 2 ? 'Señal débil' : `esperando 0:${String(40 + i * 15).padStart(2, '0')}`}</small></span>
+          <span class="lc-put" data-tap={i === 0 ? '' : undefined}>Poner en pantalla</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- El móvil del asistente -->
+  <div class="lc-phone">
+    <div class="lc-notch"></div>
+    <div class="lc-ph lc-ph--home">
+      <p class="lc-ph__ev">{eventName}</p>
+      <div class="lc-card">
+        <span class="lc-card__live"><i></i>EN DIRECTO · {n} en pantalla</span>
+        <b>Tu cámara en la pantalla grande</b>
+        <small>Saluda desde tu asiento · solo vídeo, sin sonido</small>
+        <span class="lc-btn lc-btn--pink" data-tap>Ponme en pantalla</span>
+      </div>
+      <div class="lc-row"><span class="lc-row__ic"></span><span><b>Comparte tu foto</b><small>Sale en la pantalla y se queda en el álbum</small></span></div>
+      <div class="lc-row"><span class="lc-row__ic lc-row__ic--lime"></span><span><b>Pide una canción</b><small>Busca una canción…</small></span></div>
+    </div>
+    <div class="lc-ph lc-ph--consent">
+      <p class="lc-ph__ev">{eventName}</p>
+      <div class="lc-sheet">
+        <span class="lc-grab"></span>
+        <b class="lc-sheet__h">Tú en la pantalla grande</b>
+        <p class="lc-li"><span>🔇</span><span><b>Solo vídeo, sin sonido</b><small>Tu micrófono sigue apagado.</small></span></p>
+        <p class="lc-li"><span>●</span><span><b>No se graba</b><small>Solo se ve mientras estás en pantalla.</small></span></p>
+        <p class="lc-li"><span>✓</span><span><b>Elige el equipo de realización</b><small>Entras en la cola; cuando te toque, verás EN DIRECTO.</small></span></p>
+        <span class="lc-input">{me}</span>
+        <span class="lc-check"><i>✓</i>Tengo 18 años o más y acepto que mi imagen salga en la pantalla del evento.</span>
+        <span class="lc-btn lc-btn--pink" data-tap>Encender cámara</span>
+      </div>
+    </div>
+    <div class="lc-ph lc-ph--line">
+      <span class="lc-ph__cam"><Cam src={pic(last)} i={last} /></span>
+      <span class="lc-pill"><i></i>Cámara encendida · aún no en pantalla</span>
+      <p class="lc-big">3.º</p>
+      <p class="lc-mid">en la cola de la pantalla grande</p>
+      <span class="lc-badge lc-badge--ph"><em>{initial(me)}</em>{me}</span>
+      <span class="lc-btn lc-btn--ghost">Salir de la cola</span>
+    </div>
+    <div class="lc-ph lc-ph--live">
+      <span class="lc-ph__cam"><Cam src={pic(last)} i={last} /></span>
+      <span class="lc-frame"></span>
+      <span class="lc-pill lc-pill--pink"><i></i>EN DIRECTO EN LA PANTALLA GRANDE</span>
+      <p class="lc-big lc-big--time" data-timer>0:00</p>
+      <p class="lc-mid">¡Saluda! Enseña tu mesa</p>
+      <span class="lc-btn lc-btn--ghost">Apagar mi cámara</span>
+    </div>
+    <div class="lc-ph lc-ph--after">
+      <span class="lc-done"><Cam src={pic(last)} i={last} /></span>
+      <b class="lc-done__h">Has salido en la pantalla grande</b>
+      <small class="lc-done__s">24 segundos delante de toda la sala. El vídeo no se ha grabado.</small>
+      <span class="lc-btn lc-btn--lime">Manda también una foto</span>
+      <span class="lc-btn lc-btn--ghost">Volver al evento</span>
+    </div>
+  </div>
+  <span class="lc-finger" data-finger></span>
+</div>
+
+<style>
+  .lc-stage { --pk: #ff27bb; --lm: #e1ff00; --mu: #a7a5a9; --ease: cubic-bezier(.4,0,.2,1);
+    position: relative; width: min(100%, 720px); aspect-ratio: 720 / 520; margin-inline: auto; container-type: inline-size; color: #fff; }
+  /* La pantalla grande: 16:9, letra del sistema (la de la pantalla del local), tamaños en cqw. */
+  .lc-tv { position: absolute; left: 0; top: 0; width: 84cqw; aspect-ratio: 16 / 9; border-radius: 1.6cqw; overflow: hidden; background: radial-gradient(60% 70% at 70% 30%, #2a1238, #08030c 70%);
+    box-shadow: 0 0 0 .6cqw #16131b, 0 3cqw 8cqw rgba(0,0,0,.55); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; container-type: inline-size; }
+  .lc-tv__top { position: absolute; inset: 2.4cqw 2.8cqw auto; display: flex; align-items: center; justify-content: space-between; font-size: 1.7cqw; font-weight: 800; letter-spacing: .06em; z-index: 3; }
+  .lc-tv__brand { font-style: italic; letter-spacing: 0; text-transform: lowercase; opacity: .9; }
+  .lc-tv__live { display: none; align-items: center; gap: .9cqw; padding: .6cqw 1.4cqw; border-radius: 99px; background: rgba(8,3,12,.88); border: 1px solid rgba(255,255,255,.16); }
+  .lc-tv__live i { width: 1.2cqw; height: 1.2cqw; border-radius: 99px; background: var(--pk); box-shadow: 0 0 1.2cqw var(--pk); animation: lc-pulse 1.6s ease-in-out infinite; }
+  .lc-tv__live span { display: grid; line-height: 1.1; } .lc-tv__live b { font-size: 1.3cqw; color: var(--pk); } .lc-tv__live small { font-size: 1.1cqw; }
+  [data-step=desk] .lc-tv__live, [data-step=live] .lc-tv__live { display: inline-flex; }
+  .lc-tvs { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease); display: flex; align-items: center; justify-content: center; }
+  [data-step=invite] .lc-tvs--invite, [data-step=consent] .lc-tvs--invite, [data-step=line] .lc-tvs--invite { opacity: 1; }
+  [data-step=desk] .lc-tvs--cams, [data-step=live] .lc-tvs--cams { opacity: 1; }
+  [data-step=after] .lc-tvs--photo { opacity: 1; }
+  .lc-tvs--invite { flex-direction: column; gap: 3cqw; }
+  .lc-tvs__title { margin: 0; font-size: 5.4cqw; font-weight: 800; letter-spacing: -.02em; text-align: center; }
+  .lc-qr { background: #d6d6d6; border-radius: 1cqw; padding: .8cqw; box-shadow: 0 0 0 .5cqw #a6a6a6; }
+  .lc-qr--big { width: 18cqw; aspect-ratio: 1; } .lc-qr img, .lc-qr__fake { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .lc-qr__fake { background: repeating-conic-gradient(#111 0 25%, #d6d6d6 0 50%) 0 0 / 14% 14%; }
+  /* Las cámaras: verticales, una al lado de otra, con su nombre; entran de una en una. */
+  .lc-tvs--cams { gap: 2.2cqw; padding-top: 5cqw; }
+  .lc-cam { position: relative; height: 46cqw; aspect-ratio: 9 / 16; border-radius: 1.6cqw; overflow: hidden; box-shadow: 0 1.6cqw 4cqw rgba(0,0,0,.6), 0 0 0 .2cqw rgba(255,255,255,.08);
+    transform: scale(.92); opacity: 0; transition: opacity .5s var(--ease), transform .5s var(--ease); }
+  .lc-stage .lc-cam:not([data-slot]) { opacity: 1; }
+  .is-cam-0 .lc-cam[data-slot="0"], .is-cam-1 .lc-cam[data-slot="1"], .is-cam-2 .lc-cam[data-slot="2"], .is-cam-3 .lc-cam[data-slot="3"] { opacity: 1; transform: none; }
+  .lc-cam :global(.lc-art), .lc-ph__cam :global(.lc-art) { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; display: block; }
+  /* Movimiento de cámara en la mano (las fotos no son vídeo: así se nota que es en directo). */
+  .lc-cam :global(.lc-art), .lc-ph__cam :global(.lc-art) { animation: lc-hand 5s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.3s); }
+  @keyframes lc-hand { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-1.5%, 1%) scale(1.03) rotate(-.6deg); } 100% { transform: translate(1.2%, -1%) scale(1.02) rotate(.5deg); } }
+  .lc-badge { position: absolute; left: 1.2cqw; bottom: 1.2cqw; display: inline-flex; align-items: center; gap: .7cqw; padding: .5cqw 1cqw .5cqw .5cqw; border-radius: 99px; background: rgba(8,3,12,.82); font-size: 1.35cqw; font-weight: 700; white-space: nowrap; max-width: calc(100% - 2.4cqw); overflow: hidden; text-overflow: ellipsis; }
+  .lc-badge em { font-style: normal; width: 2.2cqw; height: 2.2cqw; border-radius: 99px; background: var(--pk); display: grid; place-items: center; font-size: 1.2cqw; flex: none; }
+  .lc-qrmini { position: absolute; right: 2.4cqw; bottom: 2.4cqw; display: grid; justify-items: center; gap: .6cqw; }
+  .lc-qrmini > span { background: var(--pk); border-radius: 99px; padding: .4cqw 1cqw; font-size: 1.1cqw; font-weight: 800; }
+  .lc-qrmini .lc-qr { width: 8cqw; aspect-ratio: 1; }
+    .lc-cam--photo { opacity: 1; transform: rotate(-2deg); aspect-ratio: 3 / 4; box-shadow: 0 0 0 .5cqw #fff, 0 2cqw 6cqw rgba(0,0,0,.6); }
+  .lc-cam--photo :global(.lc-art) { animation: none; inset: 0; width: 100%; height: 100%; }
+  /* La ventana de realización: entra encima, como un segundo monitor. */
+  .lc-desk { position: absolute; left: 6cqw; top: 9cqw; width: 58cqw; padding: 1.8cqw; border-radius: 1.6cqw; background: #17191d; border: 1px solid #3b3540; box-shadow: 0 3cqw 8cqw rgba(0,0,0,.7);
+    font-family: 'YWFTKul', 'YWFT Kul', var(--font-sans, system-ui), system-ui, sans-serif; font-size: 1.5cqw; opacity: 0; transform: translateY(3cqw); transition: opacity .25s var(--ease), transform .25s var(--ease); pointer-events: none; z-index: 4; }
+  [data-step=desk] .lc-desk { opacity: 1; transform: none; }
+  .lc-desk__bar { display: flex; align-items: center; gap: 1.6cqw; padding-bottom: 1.2cqw; border-bottom: 1px solid #3b3540; } .lc-desk__bar b { font-size: 1.9cqw; }
+  .lc-desk__ev { display: inline-flex; align-items: center; gap: .6cqw; color: var(--lm); } .lc-desk__ev i { width: 1cqw; height: 1cqw; border-radius: 99px; background: var(--lm); }
+  .lc-desk__out { margin-left: auto; color: var(--mu); }
+  .lc-desk__h { margin: 1.4cqw 0 .8cqw; font-size: 1.2cqw; font-weight: 700; letter-spacing: .06em; color: var(--mu); } .lc-desk__h small { font-weight: 400; letter-spacing: 0; margin-left: .8cqw; }
+  .lc-desk__slots { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 1cqw; }
+  .lc-stage[data-n="1"] .lc-desk__slots { --n: 1; } .lc-stage[data-n="2"] .lc-desk__slots { --n: 2; } .lc-stage[data-n="4"] .lc-desk__slots { --n: 4; }
+  .lc-slot { position: relative; display: flex; align-items: center; gap: .8cqw; padding: .7cqw; border-radius: 1cqw; border: 1px solid #3b3540; background: #1e1e21; min-width: 0; }
+  .lc-slot__th { width: 3.6cqw; height: 5.4cqw; border-radius: .6cqw; overflow: hidden; position: relative; flex: none; } .lc-slot__th :global(.lc-art) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: none; }
+  .lc-slot__t { display: grid; min-width: 0; } .lc-slot__t b { font-size: 1.3cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lc-slot__t small { color: var(--mu); font-size: 1.1cqw; }
+  .lc-slot__free { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 1cqw; border: 1px dashed #6c798b; background: #17191d; color: var(--mu); opacity: 0; transition: opacity .25s var(--ease); }
+  .lc-stage:not(.is-cam-0) .lc-slot[data-slot="0"] .lc-slot__free, .lc-stage:not(.is-cam-1) .lc-slot[data-slot="1"] .lc-slot__free,
+  .lc-stage:not(.is-cam-2) .lc-slot[data-slot="2"] .lc-slot__free, .lc-stage:not(.is-cam-3) .lc-slot[data-slot="3"] .lc-slot__free { opacity: 1; }
+  .lc-desk__q { margin: 0; padding: 0; list-style: none; display: grid; gap: .6cqw; }
+  .lc-desk__q li { display: flex; align-items: center; gap: .8cqw; padding: .5cqw .7cqw; border-radius: 1cqw; background: #1e1e21; transition: opacity .25s var(--ease); }
+  .lc-desk__q li .lc-slot__t { flex: 1; } .lc-desk__q li:nth-child(3) small { color: #fb873c; }
+  .lc-put { border: 1px solid var(--lm); color: var(--lm); border-radius: 99px; padding: .4cqw 1.1cqw; font-size: 1.15cqw; font-weight: 700; white-space: nowrap; }
+  .is-picked .lc-desk__q li[data-q="0"] { opacity: .35; } .is-picked .lc-desk__q li[data-q="0"] .lc-put { background: var(--lm); color: #08030c; }
+  /* El móvil del asistente (la letra y los colores de la app). */
+  .lc-phone { position: absolute; right: 0; bottom: 0; width: 27cqw; aspect-ratio: 9 / 18.6; border-radius: 4cqw; padding: .9cqw; background: #0b0b0e; box-shadow: 0 0 0 .3cqw #2a2a30, 0 3cqw 7cqw rgba(0,0,0,.6);
+    font-family: 'YWFTKul', 'YWFT Kul', var(--font-sans, system-ui), system-ui, sans-serif; z-index: 5; }
+  .lc-notch { position: absolute; top: 1.6cqw; left: 50%; translate: -50% 0; width: 8cqw; height: 2cqw; border-radius: 99px; background: #000; z-index: 6; }
+  .lc-ph { position: absolute; inset: .9cqw; border-radius: 3.2cqw; overflow: hidden; background: #17191d; padding: 5cqw 1.6cqw 1.6cqw; display: flex; flex-direction: column; gap: 1.2cqw;
+    opacity: 0; transform: translateX(1.6cqw); transition: opacity .25s var(--ease), transform .25s var(--ease); font-size: 1.35cqw; }
+  [data-step=invite] .lc-ph--home, [data-step=consent] .lc-ph--consent, [data-step=line] .lc-ph--line, [data-step=desk] .lc-ph--line, [data-step=live] .lc-ph--live, [data-step=after] .lc-ph--after { opacity: 1; transform: none; z-index: 2; }
+  .lc-ph__ev { margin: 0; font-weight: 700; font-size: 1.6cqw; }
+  .lc-card { display: grid; gap: .8cqw; padding: 1.6cqw; border-radius: 1.6cqw; background: radial-gradient(90% 70% at 100% 0%, rgba(255,39,187,.45), rgba(255,39,187,0) 60%), #231f27; border: 1px solid rgba(255,39,187,.4); }
+  .lc-card b { font-size: 2.2cqw; line-height: 1.1; } .lc-card small { color: var(--mu); font-size: 1.2cqw; }
+  .lc-card__live { display: inline-flex; align-items: center; gap: .6cqw; font-size: 1.05cqw; font-weight: 700; color: var(--pk); } .lc-card__live i { width: .9cqw; height: .9cqw; border-radius: 99px; background: var(--pk); animation: lc-pulse 1.6s infinite; }
+  .lc-btn { display: grid; place-items: center; border-radius: 99px; padding: 1.1cqw; font-weight: 700; font-size: 1.4cqw; text-align: center; }
+  .lc-btn--pink { background: var(--pk); } .lc-btn--lime { background: var(--lm); color: #08030c; } .lc-btn--ghost { border: 1px solid rgba(255,255,255,.35); background: rgba(20,14,24,.85); }
+  .lc-row { display: flex; gap: .9cqw; align-items: center; padding: 1cqw; border-radius: 1.2cqw; border: 1px solid #3b3540; } .lc-row b, .lc-row small { display: block; } .lc-row b { font-size: 1.3cqw; } .lc-row small { color: var(--mu); font-size: 1.05cqw; }
+  .lc-row__ic { width: 3cqw; height: 3cqw; border-radius: .9cqw; background: rgba(251,135,60,.16); flex: none; } .lc-row__ic--lime { background: rgba(225,255,0,.14); }
+  .lc-ph--consent { padding: 5cqw 0 0; } .lc-ph--consent .lc-ph__ev { padding: 0 1.6cqw; opacity: .4; }
+  .lc-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: .9cqw; padding: 1.2cqw 1.6cqw 1.6cqw; border-radius: 2.4cqw 2.4cqw 0 0; background: #1e1e21; }
+  .lc-grab { width: 4cqw; height: .5cqw; border-radius: 9px; background: #4e4e4e; justify-self: center; } .lc-sheet__h { font-size: 2cqw; }
+  .lc-li { margin: 0; display: flex; gap: .8cqw; font-size: 1.15cqw; line-height: 1.3; } .lc-li > span:first-child { width: 2.6cqw; height: 2.6cqw; border-radius: .8cqw; background: rgba(255,39,187,.16); color: var(--pk); display: grid; place-items: center; flex: none; font-size: 1.2cqw; }
+  .lc-li b, .lc-li small { display: block; } .lc-li small { color: var(--mu); }
+  .lc-input { border: 1px solid #6c798b; border-radius: 1.2cqw; padding: 1cqw; font-size: 1.3cqw; }
+  .lc-check { display: flex; gap: .7cqw; font-size: 1.05cqw; color: #d1d1d1; line-height: 1.3; } .lc-check i { font-style: normal; width: 1.8cqw; height: 1.8cqw; border-radius: .5cqw; background: var(--pk); display: grid; place-items: center; flex: none; font-size: 1.1cqw; }
+  .lc-ph--line, .lc-ph--live { padding: 0; align-items: center; text-align: center; justify-content: flex-start; }
+  .lc-ph__cam { position: absolute; inset: 0; overflow: hidden; } 
+  .lc-ph--line::after, .lc-ph--live::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.7), transparent 40%, transparent 60%, rgba(0,0,0,.85)); }
+  .lc-ph--line > :not(.lc-ph__cam), .lc-ph--live > :not(.lc-ph__cam) { position: relative; z-index: 1; }
+  .lc-pill { margin-top: 5.4cqw; display: inline-flex; align-items: center; gap: .6cqw; padding: .7cqw 1.2cqw; border-radius: 99px; background: rgba(0,0,0,.55); font-size: 1.05cqw; font-weight: 700; }
+  .lc-pill i { width: .9cqw; height: .9cqw; border-radius: 99px; background: var(--lm); } .lc-pill--pink { background: var(--pk); } .lc-pill--pink i { background: #fff; animation: lc-pulse 1.2s infinite; }
+  .lc-big, .lc-mid { text-shadow: 0 .2cqw 1.2cqw rgba(0,0,0,.8); }
+  .lc-big { margin: .6cqw 0 0; font-size: 4.4cqw; font-weight: 700; line-height: 1; } .lc-big--time { font-variant-numeric: tabular-nums; }
+  .lc-mid { margin: 0; font-size: 1.4cqw; font-weight: 700; }
+  .lc-ph--line .lc-badge--ph { position: absolute; left: 1.6cqw; bottom: 7cqw; font-size: 1.2cqw; }
+  .lc-ph--line .lc-btn, .lc-ph--live .lc-btn { position: absolute; left: 1.6cqw; right: 1.6cqw; bottom: 1.8cqw; }
+  .lc-frame { position: absolute; inset: 0; box-shadow: inset 0 0 0 .8cqw var(--pk); z-index: 2 !important; border-radius: 3.2cqw; }
+  .lc-ph--after { align-items: center; text-align: center; padding-top: 6cqw; }
+  .lc-done { position: relative; width: 11cqw; aspect-ratio: 9 / 16; border-radius: 1.6cqw; overflow: hidden; box-shadow: 0 0 0 .5cqw var(--pk), 0 2cqw 5cqw rgba(255,39,187,.35); }
+  .lc-done :global(.lc-art) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .lc-done__h { font-size: 2.2cqw; line-height: 1.1; margin-top: .6cqw; } .lc-done__s { color: var(--mu); font-size: 1.15cqw; }
+  .lc-ph--after .lc-btn { align-self: stretch; } .lc-ph--after .lc-btn--lime { margin-top: auto; }
+  /* El dedo. */
+  .lc-finger { position: absolute; width: 4.4cqw; height: 4.4cqw; border-radius: 99px; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.85); z-index: 9; opacity: 0; pointer-events: none; transition: left .5s ease, top .5s ease, opacity .25s; }
+  .lc-finger.is-tap { animation: lc-tap .5s ease-out; }
+  @keyframes lc-tap { 50% { opacity: .5; transform: scale(.85); } }
+  @keyframes lc-pulse { 50% { opacity: .35; } }
+  .lc-stage--float { animation: lc-float 6s ease-in-out infinite; }
+  @keyframes lc-float { 50% { transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .lc-stage *, .lc-stage { animation: none !important; transition: none !important; } .lc-finger { display: none; }
+  }
+</style>

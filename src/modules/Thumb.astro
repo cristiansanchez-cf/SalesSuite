@@ -6,6 +6,7 @@
  */
 import Phone from './phone-tour/Phone.astro';
 import Pass from './loyalty-pass/Pass.astro';
+import Stage from './live-cams/Stage.astro';
 import ScreenMini from './live-screen/ScreenMini.astro';
 import AppScreen from './app-steps/Screen.astro';
 import SciSeal from './SciSeal.astro';
@@ -35,6 +36,8 @@ const firstImg = p?.tabs?.find((t: { mock?: { kind: string } }) => t.mock?.kind 
     </div>
   ) : blockType === 'loyalty-pass' ? (
     <div class="thumb__phones"><div class="thumb__phone" style="zoom:.52"><Pass venue={venue} reward={p.reward} win={p.win} stamps={p.stamps} cardName={p.cardName} only="landing" float /></div></div>
+  ) : blockType === 'live-cams' ? (
+    <div class="thumb__stage"><Stage eventName={p.eventName} people={p.people} cams={p.cams} photos={p.photos} qrImage={p.qrImage} /></div>
   ) : blockType === 'pricing-card' ? (
     <div class="thumb__price">
       <small>{fill(p.eyebrow) || 'Inversión'}</small>
@@ -103,6 +106,7 @@ const firstImg = p?.tabs?.find((t: { mock?: { kind: string } }) => t.mock?.kind 
   .thumb__media img { flex: 1; min-width: 0; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; }
   .thumb__glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 78% 22%, color-mix(in srgb, var(--tn-primary, #6a2bd9) 35%, transparent), transparent 55%), radial-gradient(ellipse at 18% 90%, color-mix(in srgb, var(--tn-accent, #cbb6ff) 12%, transparent), transparent 50%); }
   .thumb__screen { position: absolute; right: -4%; top: 7%; width: 74%; transform: rotate(-3deg); }
+  .thumb__stage { position: absolute; right: 3%; top: 6%; width: 74%; }
   .thumb__phones { position: absolute; right: 4%; top: 6%; display: flex; align-items: flex-start; }
   .thumb__phones :global(.thumb__phone--back) { margin-right: -60px; margin-top: 40px; opacity: .55; transform: rotate(-8deg); }
   .thumb__price { position: absolute; right: 6%; top: 8%; width: 58%; max-width: 260px; display: grid; gap: 6px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.06);

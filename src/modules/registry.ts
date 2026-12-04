@@ -16,6 +16,8 @@ import { siteVerifySchema } from './site-verify/schema';
 import { partsFor } from './phone-tour/steps';
 import { loyaltyPassSchema } from './loyalty-pass/schema';
 import { loyaltyParts } from './loyalty-pass/steps';
+import { liveCamsSchema } from './live-cams/schema';
+import { liveCamParts } from './live-cams/steps';
 import { deckCoverSchema } from './deck-cover/schema';
 import { deckSlideSchema } from './deck-slide/schema';
 import { deckStatsSchema } from './deck-stats/schema';
@@ -82,6 +84,14 @@ export const REGISTRY = {
     load: () => import('./loyalty-pass/Component.astro'),
     // En presentación, dos diapositivas: «Consigue su tarjeta» y «Y vuelve».
     parts: () => loyaltyParts().map((part) => ({ part })),
+  },
+  'live-cams': {
+    label: 'Directo desde los móviles (pantalla grande)',
+    schema: liveCamsSchema,
+    example: { title: 'El público, en la pantalla grande' },
+    load: () => import('./live-cams/Component.astro'),
+    // En presentación, dos diapositivas: lo que hace cada asistente y lo que pasa en la sala.
+    parts: () => liveCamParts().map((part) => ({ part })),
   },
   'problem-solution': {
     label: 'Problema → solución',

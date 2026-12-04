@@ -443,6 +443,15 @@
       "is_catalog": true
     },
     {
+      "id": "00000000-0000-4000-8000-00000000e108",
+      "tenant_id": "00000000-0000-4000-8000-000000000e01",
+      "key": "directo-moviles",
+      "block_type": "live-cams",
+      "name": "Directo desde los móviles",
+      "description": "Los asistentes salen en directo en la pantalla grande desde su móvil (solo vídeo, sin sonido; no se graba) y el operador elige quién sale. Módulo nuevo.",
+      "is_catalog": true
+    },
+    {
       "id": "00000000-0000-4000-8000-0000000b0101",
       "tenant_id": "00000000-0000-4000-8000-000000000b01",
       "key": "como-funciona",
@@ -958,6 +967,25 @@
         "win": "llévate un chupito gratis",
         "stamps": 5,
         "cardName": "Tarjeta del club",
+        "autoplay": true
+      }
+    },
+    {
+      "default_currency": "EUR",
+      "id": "00000000-0000-4000-8000-0000000e1081",
+      "module_id": "00000000-0000-4000-8000-00000000e108",
+      "version": 1,
+      "status": "published",
+      "default_price": null,
+      "default_props": {
+        "eyebrow": "Directo desde los móviles",
+        "title": "La sala, en la pantalla grande, desde sus propios móviles",
+        "lede": "Escanean el QR, encienden la cámara y saludan desde su asiento. Solo vídeo, sin sonido, y nada sale sin que lo elija el operador.",
+        "badge": "Módulo nuevo",
+        "eventName": "Convención anual",
+        "cams": 3,
+        "photos": [],
+        "note": "Módulo nuevo sobre la plataforma que ya funciona en eventos. Se activa con garantías: ensayo técnico con vuestro equipo y 20–30 móviles, un técnico nuestro en sala y plan B automático con fotos si la red falla.",
         "autoplay": true
       }
     },

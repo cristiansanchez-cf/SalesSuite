@@ -98,6 +98,19 @@ amarillo, sin emoji en la interfaz, un solo botón relleno por pantalla).
   `stamps` (3, 5 o 10, como en el asistente de la app), `cardName`, `steps` (textos propios por paso). En presentación,
   dos diapositivas. Sin cifras de resultados: enseña cómo funciona, no promete visitas.
 
+## Caso: `live-cams` (Enjoy, directo desde los móviles)
+
+Del lienzo «Live cams»: la pantalla grande (invitación con QR; 1–4 cámaras verticales con su nombre, «LIVE · CÁMARAS»;
+la foto de después), la ventana de realización (EN PANTALLA / EN COLA, «Poner en pantalla»; salida NDI) y el móvil del
+asistente (tarjeta «Ponme en pantalla», consentimiento de tres líneas + 18+, «3.º en la cola», «EN DIRECTO EN LA
+PANTALLA GRANDE» con contador, «Has salido en la pantalla grande» + «Manda también una foto»). Seis pasos; en
+presentación, dos diapositivas. Props: `eventName`, `people`, `cams`, `photos` (simulan las cámaras con un leve
+movimiento; sin fotos, siluetas), `qrImage`, `badge` y `note`.
+
+- Es un **módulo nuevo** sobre la plataforma: el copy por defecto no dice que ya esté en uso ni habla de «beta». La
+  `note` del catálogo de Enjoy dice cómo se activa (ensayo técnico, técnico en sala, plan B con fotos).
+- Solo vídeo, sin sonido; no se graba; nada sale sin el operador. No añadir funciones que no estén en el lienzo.
+
 ## Caso: `app-steps` y `center-console` (Oquea)
 
 - `app-steps` es la diapositiva de la guía de inicio de Oquea: el paso a la izquierda (chip con número, titular con

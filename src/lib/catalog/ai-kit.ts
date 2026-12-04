@@ -23,6 +23,7 @@ export const TYPE_GUIDE: Record<BlockType, { use: string; special?: boolean }> =
   'live-screen': { use: 'Pantalla en vivo interactiva del producto.', special: true },
   'phone-tour': { use: 'Recorrido interactivo por el móvil del usuario final, paso a paso.', special: true },
   'loyalty-pass': { use: 'La tarjeta de fidelidad en el móvil del cliente del local: cartel, tarjeta en el Wallet, sello en la barra, aviso y premio.', special: true },
+  'live-cams': { use: 'El directo desde los móviles del público en la pantalla grande: invitación con QR, consentimiento, cola, ventana de realización, en directo y foto después. Módulo nuevo: no lo vendas como algo que ya está en uso.', special: true },
   'app-steps': { use: 'Pasos con la app: el móvil enseña la pantalla real de cada paso.', special: true },
   'center-console': { use: 'Consola de escritorio interactiva del producto.', special: true },
   'seal-showcase': { use: 'El sello en la página del cliente, con sus reglas de uso.', special: true },
