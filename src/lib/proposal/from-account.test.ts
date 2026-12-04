@@ -36,6 +36,12 @@ describe('propuesta desde la ficha', () => {
     expect(pickSegment(facts({ format: ['festival'] }), rs)).toBe('fest');
     expect(pickSegment(facts({}, { profile: 'promoter' }), rs)).toBe('promo');
     expect(pickSegment(facts({}, { profile: 'company' }), rs)).toBeNull();
+    // Nació como local (sector de ocio) y ahora es agencia: su sector ya no es de su tipo, gana la receta de agencias.
+    const withAgency = [...rs, { id: 'corp', proposal: recipe({ match: { profile: ['agency'] } }) }];
+    expect(pickSegment(facts({}, { segmentId: 'noche', profile: 'agency' }), withAgency)).toBe('corp');
+    // Si ninguna receta encaja, se queda con el suyo; y un sector elegido a mano del mismo tipo se respeta.
+    expect(pickSegment(facts({}, { segmentId: 'noche', profile: 'investor' }), withAgency)).toBe('noche');
+    expect(pickSegment(facts({}, { segmentId: 'fest' }), withAgency)).toBe('fest');
   });
 
   it('el estilo de sus canciones sale del primero que tenga equivalente', () => {

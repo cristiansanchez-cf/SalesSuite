@@ -30,9 +30,22 @@ export function factValues(f: AccountFacts, key: string): string[] {
 type Cond = Record<string, string[]>;
 const meets = (f: AccountFacts, c: Cond) => Object.entries(c).every(([k, vs]) => factValues(f, k).some((x) => vs.includes(x)));
 
-/** Su sector; si no tiene, el de la receta cuyo `match` cumple con más condiciones (empate: el primero). */
+/**
+ * Su sector; si no tiene, el de la receta cuyo `match` cumple con más condiciones (empate: el primero).
+ * Si su sector es de otro tipo de cliente (su receta pide un `profile` que la ficha no tiene: una empresa que nació como
+ * local y ahora es agencia), gana la receta que sí le encaja; si ninguna encaja, se queda con el suyo.
+ */
 export function pickSegment(f: AccountFacts, recipes: Array<{ id: string; proposal: Proposal | null }>): string | null {
-  if (f.segmentId) return f.segmentId;
+  if (f.segmentId) {
+    const own = recipes.find((r) => r.id === f.segmentId)?.proposal?.fromAccount?.match;
+    const wrongType = !!own?.profile && !meets(f, { profile: own.profile });
+    if (!wrongType) return f.segmentId;
+    return bestMatch(f, recipes) ?? f.segmentId;
+  }
+  return bestMatch(f, recipes);
+}
+
+function bestMatch(f: AccountFacts, recipes: Array<{ id: string; proposal: Proposal | null }>): string | null {
   let best: { id: string; n: number } | null = null;
   for (const r of recipes) {
     const m = r.proposal?.fromAccount?.match;
