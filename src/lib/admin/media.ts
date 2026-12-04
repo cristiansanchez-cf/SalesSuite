@@ -20,6 +20,9 @@ const TYPES: Record<MediaKind, string[]> = {
 };
 const MAX: Record<MediaKind, number> = { logo: 5 * 1024 * 1024, photo: 8 * 1024 * 1024, video: 30 * 1024 * 1024, site: 8 * 1024 * 1024 };
 export const MAX_PHOTOS = 8;
+/** Vídeos por propuesta: el principal (`video`, el de la pantalla en vivo) y hasta 3 más (`videos`, cámaras del directo). */
+export const MAX_VIDEOS = 4;
+const videoCount = (m: ClientMedia | null | undefined) => (m?.video ? 1 : 0) + (m?.videos?.length ?? 0);
 
 export function createMediaService(db: AdminDb, s: AdminSession, assets: AssetStore | undefined, canEdit: (d: DossierRecord) => boolean) {
   async function editable(id: string) {
@@ -41,6 +44,7 @@ export function createMediaService(db: AdminDb, s: AdminSession, assets: AssetSt
     if (!TYPES[kind].includes(type)) throw new AdminError(422, kind === 'video' ? 'El vídeo tiene que ser MP4 o WebM' : 'La imagen tiene que ser PNG, JPG o WebP');
     if (!(size > 0) || size > MAX[kind]) throw new AdminError(422, `Máximo ${MAX[kind] / 1024 / 1024} MB`);
     if (kind === 'photo' && (d.clientMedia?.photos?.length ?? 0) >= MAX_PHOTOS) throw new AdminError(422, `Como mucho ${MAX_PHOTOS} fotos`);
+    if (kind === 'video' && videoCount(d.clientMedia) >= MAX_VIDEOS) throw new AdminError(422, `Como mucho ${MAX_VIDEOS} vídeos`);
     if (!assets?.signUpload) throw new AdminError(503, 'La subida de archivos no está configurada');
     return assets.signUpload(s.tenantId, `dossiers/${id}/${kind}-${Date.now().toString(36)}`, type);
   }
@@ -56,7 +60,8 @@ export function createMediaService(db: AdminDb, s: AdminSession, assets: AssetSt
     if (!prefix || !own || /[\s"'<>]/.test(url) || /(^|\/)\.\.(\/|$)|%2e/i.test(url)) throw new AdminError(422, 'Archivo no válido');
     const m: ClientMedia = { ...(d.clientMedia ?? {}) };
     if (kind === 'logo') m.logo = url;
-    if (kind === 'video') m.video = url;
+    // El primero es el principal; los siguientes, para las cámaras del directo.
+    if (kind === 'video') { if (!m.video) m.video = url; else if (m.video !== url && !(m.videos ?? []).includes(url)) m.videos = [...(m.videos ?? []), url].slice(-(MAX_VIDEOS - 1)); }
     if (kind === 'photo') m.photos = [...(m.photos ?? []), url].slice(-MAX_PHOTOS);
     if (kind === 'site') { m.site = url; m.siteUrl = siteAddress(input.address) ?? m.siteUrl ?? null; }
     await db.updateDossier(id, { clientMedia: m });
@@ -67,7 +72,9 @@ export function createMediaService(db: AdminDb, s: AdminSession, assets: AssetSt
     const d = await editable(id);
     const m: ClientMedia = { ...(d.clientMedia ?? {}) };
     if (m.logo === url) m.logo = null;
-    if (m.video === url) m.video = null;
+    m.videos = (m.videos ?? []).filter((x) => x !== url);
+    // Si se quita el principal, sube el siguiente.
+    if (m.video === url) { m.video = m.videos[0] ?? null; m.videos = m.videos.slice(1); }
     if (m.site === url) m.site = null;
     m.photos = (m.photos ?? []).filter((x) => x !== url);
     await db.updateDossier(id, { clientMedia: m });

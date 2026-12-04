@@ -80,6 +80,8 @@
   // ---------- Personalizar: logo, fotos y vídeo del cliente (docs/PERSONALIZE.md). Subida directa a Storage.
   let uploading = $state<string | null>(null);
   const media = $derived(d.clientMedia ?? {});
+  // Sus vídeos: el principal primero (el de la pantalla en vivo) y los de las cámaras del directo.
+  const allVideos = $derived([media.video, ...(media.videos ?? [])].filter((v): v is string => !!v));
   async function postMedia(body: Record<string, unknown>, method = 'POST') {
     const res = await fetch(`${api}/media`, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const out = await res.json().catch(() => ({ error: t.errStatus(res.status) }));
@@ -87,7 +89,7 @@
     return out;
   }
   async function uploadMedia(kind: 'logo' | 'photo' | 'video' | 'site', files: FileList | null) {
-    for (const file of Array.from(files ?? []).slice(0, kind === 'photo' ? 8 : 1)) {
+    for (const file of Array.from(files ?? []).slice(0, kind === 'photo' ? 8 : kind === 'video' ? Math.max(1, 4 - allVideos.length) : 1)) {
       uploading = kind;
       try {
         const signed = await postMedia({ step: 'sign', kind, type: file.type, size: file.size });
@@ -103,7 +105,7 @@
   const feat = $derived({ songs: true, photos: true, messages: true, album: true, ...(media.features ?? {}) });
   // Logo, fotos, vídeo y música del cliente: solo los usan la pantalla en vivo y el móvil del invitado (Enjoy). Un
   // espacio sin esos módulos (Oquea) no ve este panel.
-  const usesClientMedia = $derived(s.catalog.some((c) => c.blockType === 'live-screen' || c.blockType === 'phone-tour'));
+  const usesClientMedia = $derived(s.catalog.some((c) => c.blockType === 'live-screen' || c.blockType === 'phone-tour' || c.blockType === 'live-cams'));
   // Su web (captura de su página): la usan los módulos que la enseñan (site-verify, el sello de SciScreen encima).
   const usesSite = $derived(s.catalog.some((c) => c.blockType === 'site-verify'));
   // La dirección: la de la ficha del CRM; si ya hay captura, la capturada.
@@ -1137,8 +1139,16 @@
             </div>
             <div class="media-tile" data-testid="media-video">
               <p class="media-tile__label">{t.media.video}</p>
-              {#if media.video}
-                <div class="media-thumb media-thumb--video"><video src={media.video} muted loop playsinline autoplay></video><button type="button" class="media-x" onclick={() => removeMedia(media.video!)} aria-label={t.media.remove}>✕</button></div>
+              {#if allVideos.length}
+                <div class="grid grid-cols-2 gap-1.5">
+                  {#each allVideos as url (url)}
+                    <div class="media-thumb media-thumb--video"><video src={url} muted loop playsinline autoplay></video><button type="button" class="media-x" onclick={() => removeMedia(url)} aria-label={t.media.remove}>✕</button></div>
+                  {/each}
+                  {#if allVideos.length < 4}
+                    <label class="media-add media-add--sm">{uploading === 'video' ? '…' : '＋'}<input type="file" accept="video/mp4,video/webm" multiple class="sr-only" disabled={!!uploading} onchange={(e) => uploadMedia('video', e.currentTarget.files)} data-testid="media-video-input" /></label>
+                  {/if}
+                </div>
+                <p class="co-help mt-1.5">{t.media.videosHint}</p>
               {:else}
                 <label class="media-add">{uploading === 'video' ? t.media.uploading : t.media.addVideo}<input type="file" accept="video/mp4,video/webm" class="sr-only" disabled={!!uploading} onchange={(e) => uploadMedia('video', e.currentTarget.files)} data-testid="media-video-input" /></label>
                 {#each social as src (src.platform)}

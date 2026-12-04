@@ -2,10 +2,14 @@ import { onVisibility, prefersReducedMotion } from '../runtime';
 
 /**
  * Por instancia: los pasos del directo desde los móviles. Va solo mientras se ve; tocar un paso lo deja ahí.
- * El dedo pulsa «Ponme en pantalla» y «Encender cámara»; en la ventana de realización pulsa «Poner en pantalla» y
- * entra la última cámara; en directo, el contador del móvil corre.
+ * El dedo pulsa «Ponme en pantalla» y «Encender cámara». «Vosotros elegís» va de corrido: en la pantalla hay todas las
+ * cámaras menos una y el móvil espera («1.º»); entra un momento la ventana de realización, el dedo pulsa «Poner en
+ * pantalla», la ventana se va y en la pantalla ya están todas, con su móvil en «EN DIRECTO» y el contador corriendo.
+ * «En la pantalla grande» sigue desde ahí (sin volver a entrar las cámaras) si viene de ese paso.
  */
-const DURATION: Record<string, number> = { invite: 3400, consent: 3600, line: 3000, desk: 4400, live: 4200, after: 3600 };
+const DURATION: Record<string, number> = { invite: 3400, consent: 3600, line: 3000, desk: 6400, live: 4200, after: 3600 };
+/** La ventana de realización: cuándo entra, cuándo pulsa el dedo y cuánto se queda tras elegir (ms desde el paso). */
+const DESK = { open: 900, tap: 1700, close: 800 };
 
 export function init(root: HTMLElement): () => void {
   const stage = root.querySelector<HTMLElement>('.lc-stage');
@@ -21,8 +25,19 @@ export function init(root: HTMLElement): () => void {
   let idx = 0;
   const timers: Array<ReturnType<typeof setTimeout>> = [];
   let tick: ReturnType<typeof setInterval> | undefined;
+  let secs = 0;
+  let prev = '';
   const later = (ms: number, fn: () => void) => { timers.push(setTimeout(fn, ms)); };
   const clear = () => { timers.splice(0).forEach(clearTimeout); if (tick) clearInterval(tick); tick = undefined; };
+
+  function count(from: number) {
+    if (!timer) return;
+    secs = from;
+    timer.textContent = `0:${String(secs).padStart(2, '0')}`;
+    if (reduced) return;
+    if (tick) clearInterval(tick);
+    tick = setInterval(() => { secs = Math.min(59, secs + 1); timer.textContent = `0:${String(secs).padStart(2, '0')}`; }, 1000);
+  }
 
   function cams(k: number) { for (let i = 0; i < 4; i++) stage!.classList.toggle(`is-cam-${i}`, i < k); }
 
@@ -47,19 +62,28 @@ export function init(root: HTMLElement): () => void {
     const key = keys[idx]!;
     btns.forEach((b, j) => b.setAttribute('aria-selected', String(j === idx)));
     stage!.dataset.step = key;
-    stage!.classList.remove('is-picked');
+    const from = prev;
+    prev = key;
+    stage!.classList.remove('is-picked', 'is-desk');
     if (finger) finger.style.opacity = '0';
     if (timer) timer.textContent = '0:00';
     const dur = DURATION[key] ?? 3600;
     if (key === 'desk') {
-      // Están en pantalla todas menos la última; el operador elige y entra.
+      // En pantalla, todas menos la suya; la ventana entra, el operador la elige, la ventana se va y ya están todas.
       cams(n - 1);
-      tap(stage!.querySelector<HTMLElement>('.lc-put[data-tap]'), reduced ? 0 : 1600, () => { stage!.classList.add('is-picked'); cams(n); });
+      const pick = () => { stage!.classList.add('is-picked'); cams(n); count(0); };
+      if (reduced) { stage!.classList.add('is-desk'); pick(); }
+      else {
+        later(DESK.open, () => stage!.classList.add('is-desk'));
+        tap(stage!.querySelector<HTMLElement>('.lc-put[data-tap]'), DESK.tap, () => { pick(); later(DESK.close, () => stage!.classList.remove('is-desk')); });
+      }
     } else if (key === 'live') {
-      cams(0);
-      for (let c = 0; c < n; c++) later(reduced ? 0 : 150 + c * 350, () => cams(c + 1));
-      if (timer && !reduced) { let s = 0; tick = setInterval(() => { s++; timer.textContent = `0:${String(s).padStart(2, '0')}`; }, 1000); }
-      else if (timer) timer.textContent = '0:12';
+      if (from === 'desk' && auto) { cams(n); count(secs); }
+      else {
+        cams(0);
+        for (let c = 0; c < n; c++) later(reduced ? 0 : 150 + c * 350, () => cams(c + 1));
+        count(reduced ? 12 : 0);
+      }
     } else {
       cams(n);
       const ph = stage!.querySelector<HTMLElement>(`.lc-ph--${key === 'invite' ? 'home' : key}`);

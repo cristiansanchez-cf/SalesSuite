@@ -4,7 +4,7 @@
  */
 import { describe, expect, test } from 'vitest';
 import type { AdminDb, AssetStore } from './db';
-import { createMediaService, MAX_PHOTOS } from './media';
+import { createMediaService, MAX_PHOTOS, MAX_VIDEOS } from './media';
 import { AdminError } from './service';
 import type { AdminSession, DossierRecord } from './types';
 import type { ClientMedia } from '../types';
@@ -123,5 +123,18 @@ describe('adjuntar: solo URLs de esta propuesta', () => {
     await rejects(svc.options(D, { layout: 'grid' }), 422);
     const m = await svc.options(D, { features: { songs: false, photos: 'sí' }, musicStyle: 'reggaeton', layout: 'scroll' });
     expect(m).toMatchObject({ features: { songs: false, photos: true, messages: true, album: true }, musicStyle: 'reggaeton', layout: 'scroll' });
+  });
+
+  test('hasta 4 vídeos: el primero es el principal; quitarlo sube el siguiente', async () => {
+    const { svc, rows } = env();
+    const v = (k: string) => `${PREFIX}dossiers/${D}/video-${k}.mp4`;
+    for (const k of ['a', 'b', 'c', 'd']) await svc.attach(D, { kind: 'video', url: v(k) });
+    expect(rows.get(D)!.clientMedia).toMatchObject({ video: v('a'), videos: [v('b'), v('c'), v('d')] });
+    await rejects(svc.sign(D, { kind: 'video', type: 'video/mp4', size: 10 }), 422);
+    expect(MAX_VIDEOS).toBe(4);
+    await svc.remove(D, v('a'));
+    expect(rows.get(D)!.clientMedia).toMatchObject({ video: v('b'), videos: [v('c'), v('d')] });
+    await svc.remove(D, v('c'));
+    expect(rows.get(D)!.clientMedia).toMatchObject({ video: v('b'), videos: [v('d')] });
   });
 });

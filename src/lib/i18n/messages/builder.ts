@@ -165,7 +165,7 @@ const es = {
   media: {
     title: (c: string) => `Personaliza para ${c}`, client: 'tu cliente',
     lede: 'Su logo, fotos de su local (o de su Instagram) y un vídeo con sus visuales. Salen en la pantalla de la propuesta: «wow, es mi local».',
-    logo: 'Logo', photos: 'Fotos', video: 'Vídeo', addLogo: '＋ Su logo', addVideo: '＋ Su vídeo (MP4, hasta 30 MB)',
+    logo: 'Logo', photos: 'Fotos', video: 'Vídeos', addLogo: '＋ Su logo', addVideo: '＋ Su vídeo (MP4, hasta 30 MB)', videosHint: 'Hasta 4. El primero sale en la pantalla en vivo; todos, en las cámaras del directo desde los móviles.',
     uploading: 'Subiendo…', remove: 'Quitar', uploadFail: 'No se ha podido subir el archivo. Prueba otra vez.',
     where: 'Se ven en «Pantalla en vivo»: su logo arriba, sus fotos en «Foto» y su vídeo de fondo.',
     has: '¿Qué tiene? (lo que no, no se enseña)', style: 'Su música', features: { songs: 'Canciones', photos: 'Fotos en pantalla', messages: 'Mensajes', album: 'Álbum' },
@@ -390,7 +390,7 @@ export const builderMessages = defineMessages({
     media: {
       title: (c) => `Personalise for ${c}`, client: 'your customer',
       lede: 'Their logo, photos of their venue (or from their Instagram) and a video with their visuals. They show up on the proposal screen: “wow, that is my place”.',
-      logo: 'Logo', photos: 'Photos', video: 'Video', addLogo: '＋ Their logo', addVideo: '＋ Their video (MP4, up to 30 MB)',
+      logo: 'Logo', photos: 'Photos', video: 'Videos', addLogo: '＋ Their logo', addVideo: '＋ Their video (MP4, up to 30 MB)', videosHint: 'Up to 4. The first shows on the live screen; all of them, in the live cams from phones.',
       uploading: 'Uploading…', remove: 'Remove', uploadFail: 'The file could not be uploaded. Try again.',
       where: 'They appear in “Live screen”: their logo on top, their photos in “Photo” and their video as background.',
       has: 'What do they have? (what they do not, is not shown)', style: 'Their music', features: { songs: 'Songs', photos: 'Photos on screen', messages: 'Messages', album: 'Album' },
@@ -612,7 +612,7 @@ export const builderMessages = defineMessages({
     media: {
       title: (c) => `Personalize para ${c}`, client: 'seu cliente',
       lede: 'O logo, fotos do local (ou do Instagram) e um vídeo com os visuais dele. Aparecem na tela da proposta: «uau, é o meu local».',
-      logo: 'Logo', photos: 'Fotos', video: 'Vídeo', addLogo: '＋ Logo dele', addVideo: '＋ Vídeo dele (MP4, até 30 MB)',
+      logo: 'Logo', photos: 'Fotos', video: 'Vídeos', addLogo: '＋ Logo dele', addVideo: '＋ Vídeo dele (MP4, até 30 MB)', videosHint: 'Até 4. O primeiro aparece na tela ao vivo; todos, nas câmeras ao vivo dos celulares.',
       uploading: 'Enviando…', remove: 'Remover', uploadFail: 'Não foi possível enviar o arquivo. Tente de novo.',
       where: 'Aparecem em «Tela ao vivo»: o logo em cima, as fotos em «Foto» e o vídeo de fundo.',
       has: 'O que ele tem? (o que não tem, não aparece)', style: 'A música dele', features: { songs: 'Músicas', photos: 'Fotos na tela', messages: 'Mensagens', album: 'Álbum' },
@@ -834,7 +834,7 @@ export const builderMessages = defineMessages({
     media: {
       title: (c) => `${c} 맞춤 설정`, client: '고객',
       lede: '로고, 매장 사진(또는 인스타그램 사진), 고객의 영상을 넣으세요. 제안서 화면에 나와 «와, 우리 매장이다»라고 느끼게 합니다.',
-      logo: '로고', photos: '사진', video: '영상', addLogo: '＋ 로고', addVideo: '＋ 영상 (MP4, 최대 30MB)',
+      logo: '로고', photos: '사진', video: '영상', addLogo: '＋ 로고', addVideo: '＋ 영상 (MP4, 최대 30MB)', videosHint: '최대 4개. 첫 번째는 라이브 스크린에, 모두 휴대폰 라이브 카메라에 나옵니다.',
       uploading: '업로드 중…', remove: '삭제', uploadFail: '파일을 올리지 못했어요. 다시 시도하세요.',
       where: '«라이브 화면»에 표시됩니다: 위쪽에 로고, «사진»에 사진, 배경에 영상.',
       has: '무엇이 있나요? (없는 것은 보여주지 않아요)', style: '음악 스타일', features: { songs: '노래', photos: '화면 사진', messages: '메시지', album: '앨범' },

@@ -37,7 +37,7 @@ const firstImg = p?.tabs?.find((t: { mock?: { kind: string } }) => t.mock?.kind 
   ) : blockType === 'loyalty-pass' ? (
     <div class="thumb__phones"><div class="thumb__phone" style="zoom:.52"><Pass venue={venue} reward={p.reward} win={p.win} stamps={p.stamps} cardName={p.cardName} only="landing" float /></div></div>
   ) : blockType === 'live-cams' ? (
-    <div class="thumb__stage"><Stage eventName={p.eventName} people={p.people} cams={p.cams} photos={p.photos} qrImage={p.qrImage} /></div>
+    <div class="thumb__stage"><Stage eventName={p.eventName} people={p.people} cams={p.cams} photos={p.photos} videos={[]} qrImage={p.qrImage} /></div>
   ) : blockType === 'pricing-card' ? (
     <div class="thumb__price">
       <small>{fill(p.eyebrow) || 'Inversión'}</small>

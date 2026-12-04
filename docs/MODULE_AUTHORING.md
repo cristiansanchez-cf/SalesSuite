@@ -106,7 +106,10 @@ asistente (tarjeta «Ponme en pantalla», consentimiento de tres líneas + 18+, 
 PANTALLA GRANDE» con contador, «Has salido en la pantalla grande» + «Manda también una foto»). Seis pasos; en
 presentación, dos diapositivas. Props: `eventName`, `people`, `cams`, `photos` (simulan las cámaras con un leve
 movimiento; sin fotos, personas ilustradas), `qrImage`, `badge` y `note`. Lo subido en «Personaliza» entra solo:
-sus fotos (si `photos` va vacío), su vídeo (sin sonido, en la cámara del asistente) y su logo (arriba en la pantalla).
+sus fotos (si `photos` va vacío), sus vídeos (sin sonido: el primero en la cámara del asistente del móvil, los demás en
+las que ya están en directo) y su logo (arriba en la pantalla). «Vosotros elegís» va de corrido: todas las cámaras menos
+una, el móvil «1.º · eres el siguiente», entra la ventana de realización, el dedo pulsa «Poner en pantalla», la ventana
+se va y ya están todas, con su móvil «EN DIRECTO».
 
 - Es un **módulo nuevo** sobre la plataforma: el copy por defecto no dice que ya esté en uso ni habla de «beta». La
   `note` del catálogo de Enjoy dice cómo se activa (ensayo técnico, técnico en sala, plan B con fotos).
