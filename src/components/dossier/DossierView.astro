@@ -170,6 +170,10 @@ const og = {
 </ThemedShell>
 
 <style is:global>
+  /* En pantallas grandes, la propuesta usa el ancho (criterio de Cristian: «lo que más importa es ver el producto»): el
+     contenedor crece con la pantalla y la parte visual de cada módulo se lleva ese espacio. En móvil, igual que siempre. */
+  @media (min-width: 1280px) { :root { --container-max: 96rem; } }
+  @media (min-width: 1680px) { :root { --container-max: 110rem; } }
   /* Presentación: una sección por pantalla, en horizontal, como pasar páginas. Se desliza con el dedo, con las
      flechas o con el teclado; lo que no cabe, se baja dentro de la diapositiva. */
   .deck { position: relative; height: var(--deck-h, calc(100dvh - 4rem)); overflow: hidden; display: flex; flex-direction: column; --space-section: clamp(1.5rem, 3.5vh, 3rem); }

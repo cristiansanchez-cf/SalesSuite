@@ -54,6 +54,8 @@ const sub = part && part.n > 1 ? undefined : lede;
   .lpx-layout { display: grid; gap: 1.75rem; align-items: center; }
   @media (max-width: 899px) { .lpx-copy { display: contents; } .lpx-head { order: -2; } .lpx-device { order: -1; } .lpx-steps { margin-top: 0; } }
   @media (min-width: 900px) { .lpx-layout { grid-template-columns: minmax(0, 1fr) auto; gap: 4rem; } .lpx-device { padding-right: 2rem; } }
+  /* Propuesta a lo ancho (≥1280): el texto no se estira; texto y móvil, juntos y centrados. */
+  @media (min-width: 1280px) { .lpx-layout { grid-template-columns: minmax(0, 40rem) auto; justify-content: center; column-gap: clamp(4rem, 7vw, 9rem); } .lpx-device { padding-right: 0; } }
   .lpx-steps { display: grid; gap: .35rem; margin-top: 1.5rem; padding: 0; list-style: none; }
   .lpx-step { position: relative; overflow: hidden; width: 100%; display: flex; gap: .85rem; align-items: flex-start; text-align: left; padding: .7rem .9rem; border-radius: 14px; border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; opacity: .6; transition: opacity .2s, background .2s; }
   .lpx-step[aria-selected='true'] { opacity: 1; background: rgb(var(--color-bg, 8 3 12) / .6); border-color: rgb(var(--color-primary, 255 39 187) / .45); }

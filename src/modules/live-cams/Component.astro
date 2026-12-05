@@ -62,7 +62,10 @@ const camPhotos = photos.length ? photos : (media.photos ?? []);
 <style>
   .lcx-layout { display: grid; gap: 1.75rem; align-items: center; }
   @media (max-width: 999px) { .lcx-copy { display: contents; } .lcx-head { order: -2; } .lcx-device { order: -1; } .lcx-steps { margin-top: 0; } }
-  @media (min-width: 1000px) { .lcx-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3rem; } }
+  @media (min-width: 1000px) { .lcx-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem; } }
+  @media (min-width: 1400px) { .lcx-layout { grid-template-columns: minmax(22rem, 3fr) minmax(0, 8fr); gap: 4rem; } }
+  /* En presentación, la pantalla tan grande como quepa en alto. */
+  :global(.deck) .lcx-device :global(.lc-stage) { max-width: max(20rem, calc((var(--deck-h, 100dvh) - 7rem) * 720 / 450)); }
   .lcx-badge { display: inline-flex; padding: .15rem .6rem; border-radius: 99px; border: 1px solid currentColor; font-size: .75rem; letter-spacing: .06em; }
   .lcx-steps { display: grid; gap: .3rem; margin-top: 1.5rem; padding: 0; list-style: none; }
   .lcx-step { position: relative; overflow: hidden; width: 100%; display: flex; gap: .85rem; align-items: flex-start; text-align: left; padding: .6rem .9rem; border-radius: 14px; border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; opacity: .6; transition: opacity .2s, background .2s; }

@@ -133,9 +133,9 @@ const fakeQr = `<svg viewBox="-1 -1 ${QN + 2} ${QN + 2}" xmlns="http://www.w3.or
 
 <style>
   .lc-stage { --pk: #ff27bb; --lm: #e1ff00; --mu: #a7a5a9; --ease: cubic-bezier(.4,0,.2,1);
-    position: relative; width: min(100%, 720px); aspect-ratio: 720 / 520; margin-inline: auto; container-type: inline-size; color: #fff; }
+    position: relative; width: 100%; aspect-ratio: 720 / 450; margin-inline: auto; container-type: inline-size; color: #fff; }
   /* La pantalla grande: 16:9, letra del sistema (la de la pantalla del local), tamaños en cqw. */
-  .lc-tv { position: absolute; left: 0; top: 0; width: 84cqw; aspect-ratio: 16 / 9; border-radius: 1.6cqw; overflow: hidden; background: radial-gradient(60% 70% at 70% 30%, #2a1238, #08030c 70%);
+  .lc-tv { position: absolute; left: 0; top: 10cqw; width: 72.5cqw; aspect-ratio: 16 / 9; border-radius: 1.6cqw; overflow: hidden; background: radial-gradient(60% 70% at 70% 30%, #2a1238, #08030c 70%);
     box-shadow: 0 0 0 .6cqw #16131b, 0 3cqw 8cqw rgba(0,0,0,.55); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; container-type: inline-size; }
   .lc-tv__top { position: absolute; inset: 2.4cqw 2.8cqw auto; display: flex; align-items: center; justify-content: space-between; font-size: 1.7cqw; font-weight: 800; letter-spacing: .06em; z-index: 3; }
   .lc-tv__logo { display: block; height: 3cqw; max-width: 18cqw; object-fit: contain; }
@@ -176,7 +176,7 @@ const fakeQr = `<svg viewBox="-1 -1 ${QN + 2} ${QN + 2}" xmlns="http://www.w3.or
     .lc-cam--photo { opacity: 1; transform: rotate(-2deg); aspect-ratio: 3 / 4; box-shadow: 0 0 0 .5cqw #fff, 0 2cqw 6cqw rgba(0,0,0,.6); }
   .lc-cam--photo :global(.lc-art) { animation: none; inset: 0; width: 100%; height: 100%; }
   /* La ventana de realización: entra encima, como un segundo monitor. */
-  .lc-desk { position: absolute; left: 6cqw; top: 9cqw; width: 58cqw; padding: 1.8cqw; border-radius: 1.6cqw; background: #17191d; border: 1px solid #3b3540; box-shadow: 0 3cqw 8cqw rgba(0,0,0,.7);
+  .lc-desk { position: absolute; left: 6cqw; top: 6cqw; width: 58cqw; padding: 1.8cqw; border-radius: 1.6cqw; background: #17191d; border: 1px solid #3b3540; box-shadow: 0 3cqw 8cqw rgba(0,0,0,.7);
     font-family: 'YWFTKul', 'YWFT Kul', var(--font-sans, system-ui), system-ui, sans-serif; font-size: 1.5cqw; opacity: 0; transform: translateY(3cqw) scale(.98); transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; z-index: 4; }
   .is-desk .lc-desk { opacity: 1; transform: none; }
   .lc-desk__bar { display: flex; align-items: center; gap: 1.6cqw; padding-bottom: 1.2cqw; border-bottom: 1px solid #3b3540; } .lc-desk__bar b { font-size: 1.9cqw; }
@@ -197,7 +197,7 @@ const fakeQr = `<svg viewBox="-1 -1 ${QN + 2} ${QN + 2}" xmlns="http://www.w3.or
   .lc-put { border: 1px solid var(--lm); color: var(--lm); border-radius: 99px; padding: .4cqw 1.1cqw; font-size: 1.15cqw; font-weight: 700; white-space: nowrap; }
   .is-picked .lc-desk__q li[data-q="0"] { opacity: .35; } .is-picked .lc-desk__q li[data-q="0"] .lc-put { background: var(--lm); color: #08030c; }
   /* El móvil del asistente (la letra y los colores de la app). */
-  .lc-phone { position: absolute; right: 0; bottom: 0; width: 27cqw; aspect-ratio: 9 / 18.6; border-radius: 4cqw; padding: .9cqw; background: #0b0b0e; box-shadow: 0 0 0 .3cqw #2a2a30, 0 3cqw 7cqw rgba(0,0,0,.6);
+  .lc-phone { position: absolute; right: 0; bottom: 1.5cqw; width: 26cqw; aspect-ratio: 9 / 18.6; border-radius: 4cqw; padding: .9cqw; background: #0b0b0e; box-shadow: 0 0 0 .3cqw #2a2a30, 0 3cqw 7cqw rgba(0,0,0,.6);
     font-family: 'YWFTKul', 'YWFT Kul', var(--font-sans, system-ui), system-ui, sans-serif; z-index: 5; }
   .lc-notch { position: absolute; top: 1.6cqw; left: 50%; translate: -50% 0; width: 8cqw; height: 2cqw; border-radius: 99px; background: #000; z-index: 6; }
   .lc-ph { position: absolute; inset: .9cqw; border-radius: 3.2cqw; overflow: hidden; background: #17191d; padding: 5cqw 1.6cqw 1.6cqw; display: flex; flex-direction: column; gap: 1.2cqw;

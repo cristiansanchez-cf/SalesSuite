@@ -63,6 +63,8 @@ const sub = part?.steps ? part.lede : part && part.n > 1 ? undefined : lede;
   /* En móvil: título, móvil y pasos, en ese orden. */
   @media (max-width: 899px) { .pt-copy { display: contents; } .pt-head { order: -2; } .pt-device { order: -1; } .pt-steps { margin-top: 0; } }
   @media (min-width: 900px) { .pt-layout { grid-template-columns: minmax(0, 1fr) auto; gap: 4rem; } .pt-device { padding-right: 2rem; } }
+  /* Propuesta a lo ancho (≥1280): el texto no se estira; texto y móvil, juntos y centrados. */
+  @media (min-width: 1280px) { .pt-layout { grid-template-columns: minmax(0, 40rem) auto; justify-content: center; column-gap: clamp(4rem, 7vw, 9rem); } .pt-device { padding-right: 0; } }
   /* Los pasos: se tocan o van solos. */
   .pt-steps { display: grid; gap: .35rem; margin-top: 1.5rem; padding: 0; list-style: none; }
   .pt-step { width: 100%; display: flex; gap: .85rem; align-items: flex-start; text-align: left; padding: .7rem .9rem; border-radius: 14px; border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; opacity: .6; transition: opacity .2s, background .2s; }

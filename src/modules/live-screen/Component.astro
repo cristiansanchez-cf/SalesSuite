@@ -153,6 +153,8 @@ const config = screenConfig(
   /* Casi 50/50: lo que pasa, numerado, a la izquierda; la pantalla, grande, a la derecha. */
   .ls-layout { display: grid; gap: 1.5rem; align-items: center; }
   @media (min-width: 900px) { .ls-layout { grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: 2.5rem; margin-right: calc(-1 * clamp(0px, (100vw - 80rem) / 2, 6rem)); } }
+  /* Con la propuesta a lo ancho (≥1280, DossierView), la pantalla ya tiene sitio: sin meterse en el margen (ahí van las flechas). */
+  @media (min-width: 1280px) { .ls-layout { margin-right: 0; grid-template-columns: minmax(20rem, .55fr) minmax(0, 1.45fr); gap: 3.5rem; } }
   @media (max-width: 899px) { .ls-copy { display: contents; } .ls-head { order: -2; } .live-screen__frame { order: -1; } }
   .ls-lede { font-size: 1rem; line-height: 1.5; max-width: 36rem; }
   .ls-list { list-style: none; margin: 1.25rem 0 0; padding: 0; }
