@@ -23,6 +23,7 @@ const EXACT: Record<string, T> = {
   // Leads entrantes: pasos guiados (docs/PLAN_AJUSTES.md)
   'El logo tiene que ser un enlace https': ['The logo must be an https link', 'O logo tem de ser um link https', '로고는 https 링크여야 합니다'],
   'El color, en hexadecimal (ejemplo: #ff27bb)': ['The colour, in hex (for example: #ff27bb)', 'A cor, em hexadecimal (exemplo: #ff27bb)', '색상은 16진수로 입력하세요 (예: #ff27bb)'],
+  'La lista ha cambiado; recarga la página': ['The list has changed; reload the page', 'A lista mudou; recarregue a página', '목록이 바뀌었습니다. 페이지를 새로고침하세요'],
   'Como mucho 20 webs': ['20 websites at most', 'No máximo 20 sites', '웹사이트는 최대 20개입니다'],
   'Como mucho 5 personas a las que avisar': ['5 people to notify at most', 'No máximo 5 pessoas para avisar', '알릴 사람은 최대 5명입니다'],
   'El nombre del remitente, como mucho 80 caracteres': ['The sender name, 80 characters at most', 'O nome do remetente, no máximo 80 caracteres', '보내는 사람 이름은 최대 80자입니다'],
@@ -381,6 +382,7 @@ const PATTERNS: [RegExp, (m: RegExpMatchArray) => T][] = [
   [/^«(.+)» no vale como nombre de plantilla: minúsculas, números y _ \(ejemplo: lead_hola_es\)$/, (m) => [`«${m[1]}» is not a valid template name: lowercase, numbers and _ (for example: lead_hola_es)`, `«${m[1]}» não serve como nome de modelo: minúsculas, números e _ (exemplo: lead_hola_es)`, `«${m[1]}»은(는) 템플릿 이름으로 쓸 수 없습니다: 소문자, 숫자, _ (예: lead_hola_es)`]],
   [/^«(.+)» no es una fecha \(AAAA-MM-DD\)$/, (m) => [`«${m[1]}» is not a date (YYYY-MM-DD)`, `«${m[1]}» não é uma data (AAAA-MM-DD)`, `«${m[1]}»은(는) 날짜가 아닙니다 (YYYY-MM-DD)`]],
   [/^Como mucho (\d+) fotos$/, (m) => [`${m[1]} photos at most`, `No máximo ${m[1]} fotos`, `사진은 최대 ${m[1]}장입니다`]],
+  [/^Como mucho (\d+) vídeos$/, (m) => [`${m[1]} videos at most`, `No máximo ${m[1]} vídeos`, `영상은 최대 ${m[1]}개입니다`]],
   [/^Cambio de estado no permitido \((.+) → (.+)\)$/, (m) => [`Status change not allowed (${m[1]} → ${m[2]})`, `Mudança de estado não permitida (${m[1]} → ${m[2]})`, `허용되지 않는 상태 변경입니다 (${m[1]} → ${m[2]})`]],
 ];
 
