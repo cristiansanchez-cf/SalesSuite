@@ -81,6 +81,24 @@ export function createMediaService(db: AdminDb, s: AdminSession, assets: AssetSt
     return m;
   }
 
+  /**
+   * Ordenar sus vídeos (y sus fotos): `urls` es el orden nuevo y tiene que traer exactamente los mismos. El primero de
+   * los vídeos queda como principal (`video`).
+   */
+  async function order(id: string, input: { kind: unknown; urls: unknown }) {
+    const d = await editable(id);
+    const kind = input.kind === 'photo' ? 'photo' : input.kind === 'video' ? 'video' : null;
+    if (!kind) throw new AdminError(422, 'Tipo de archivo no válido');
+    const urls = Array.isArray(input.urls) ? input.urls.map(String) : [];
+    const m: ClientMedia = { ...(d.clientMedia ?? {}) };
+    const now = kind === 'video' ? [m.video, ...(m.videos ?? [])].filter((x): x is string => !!x) : (m.photos ?? []);
+    const same = urls.length === now.length && new Set(urls).size === urls.length && urls.every((u) => now.includes(u));
+    if (!same) throw new AdminError(409, 'La lista ha cambiado; recarga la página');
+    if (kind === 'video') { m.video = urls[0] ?? null; m.videos = urls.slice(1); } else m.photos = urls;
+    await db.updateDossier(id, { clientMedia: m });
+    return m;
+  }
+
   /** Qué tiene el cliente (canciones, fotos, mensajes, álbum) y el estilo musical de los ejemplos. */
   async function options(id: string, input: { features?: unknown; musicStyle?: unknown; layout?: unknown }) {
     const d = await editable(id);
@@ -102,5 +120,5 @@ export function createMediaService(db: AdminDb, s: AdminSession, assets: AssetSt
     return m;
   }
 
-  return { sign, attach, remove, options };
+  return { sign, attach, remove, options, order };
 }

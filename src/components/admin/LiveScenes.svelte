@@ -8,10 +8,10 @@
   import type { builderMessages } from '~/lib/i18n/messages/builder';
 
   type T = typeof builderMessages.es.scenes;
-  type Scene = { scene: string; label: string; says?: string; text?: string; images?: string[]; video?: boolean; color?: string };
-  type Row = { id: number; kind: string; label: string; says: string; text: string; images: string[]; color: string };
-  let { item, photos, hasVideo, editable, t, onsave }:
-    { item: BuilderItem; photos: string[]; hasVideo: boolean; editable: boolean; t: T; onsave: (scenes: Scene[] | null) => Promise<boolean> } = $props();
+  type Scene = { scene: string; label: string; says?: string; text?: string; images?: string[]; video?: boolean; src?: string; color?: string };
+  type Row = { id: number; kind: string; label: string; says: string; text: string; images: string[]; color: string; src: string };
+  let { item, photos, videos = [], hasVideo, editable, t, onsave }:
+    { item: BuilderItem; photos: string[]; videos?: string[]; hasVideo: boolean; editable: boolean; t: T; onsave: (scenes: Scene[] | null) => Promise<boolean> } = $props();
 
   const MAX = 16;
   // «Su vídeo» ya no es una pantalla aparte: con su vídeo subido, «Sus visuales» lo enseña (lo de antes se respeta).
@@ -30,15 +30,18 @@
   let seq = 0;
   let saving = $state(false);
 
-  const toRow = (s: Scene): Row => ({ id: seq++, kind: s.video ? 'video' : s.scene, label: s.label ?? '', says: s.says ?? '', text: s.text ?? '', images: [...(s.images ?? [])], color: s.color ?? 'dark' });
+  const toRow = (s: Scene): Row => ({ id: seq++, kind: s.video ? 'video' : s.scene, label: s.label ?? '', says: s.says ?? '', text: s.text ?? '', images: [...(s.images ?? [])], color: s.color ?? 'dark', src: s.src ?? '' });
   const toScene = (r: Row): Scene => {
     const base = { label: r.label.trim().slice(0, 30) || short(t.kinds[r.kind] ?? r.kind), says: r.says.trim().slice(0, 220) };
-    if (r.kind === 'video') return { scene: 'tp.idle', video: true, ...base };
+    // Su vídeo: cuál de los subidos (sin elegir, el principal).
+    const src = videos.includes(r.src) && r.src !== videos[0] ? { src: r.src } : {};
+    if (r.kind === 'video') return { scene: 'tp.idle', video: true, ...base, ...src };
     const imgs = r.images.filter((u) => photos.includes(u));
     return {
       scene: r.kind, ...base, ...(r.text.trim() && !NO_TEXT.has(r.kind) ? { text: r.text.trim().slice(0, 120) } : {}),
       ...(imgs.length ? { images: ONE_PHOTO.has(r.kind) ? imgs.slice(0, 1) : imgs.slice(0, 8) } : {}),
       ...(r.kind === 'club.promo' && !imgs.length && r.color !== 'dark' ? { color: r.color } : {}),
+      ...(r.kind === 'tp.idle' || r.kind === 'club.idle' ? src : {}),
     };
   };
   /** Nombre por defecto: el tipo sin su aclaración entre paréntesis, cortado por una palabra (máx. 30). */
@@ -52,7 +55,7 @@
   function start() { rows = current.map(toRow); open = true; }
   function add(kind: string) {
     if (!kind || rows.length >= MAX) return;
-    rows = [...rows, { id: seq++, kind, label: short(t.kinds[kind] ?? kind), says: '', text: '', images: kind === 'club.carousel' ? photos.slice(0, 5) : [], color: kind === 'club.promo' ? 'yellow' : 'dark' }];
+    rows = [...rows, { id: seq++, kind, label: short(t.kinds[kind] ?? kind), says: '', text: '', images: kind === 'club.carousel' ? photos.slice(0, 5) : [], color: kind === 'club.promo' ? 'yellow' : 'dark', src: '' }];
   }
   function addLove() { rows = [...rows, ...t.love.map((s) => toRow(s))].slice(0, MAX); }
   function move(i: number, d: number) { const n = [...rows]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); rows = n; }
@@ -104,6 +107,21 @@
           </div>
           {#if r.kind === 'video' && !hasVideo}<p class="co-help">{t.noVideo}</p>{/if}
           {#if r.kind === 'tp.idle'}<p class="co-help">{hasVideo ? t.idleVideo : t.idleNoVideo}</p>{/if}
+          {#if (r.kind === 'tp.idle' || r.kind === 'club.idle' || r.kind === 'video') && videos.length > 1}
+            <div class="grid gap-1">
+              <span class="text-xs text-muted">{t.whichVideo}</span>
+              <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t.whichVideo}>
+                {#each videos as url, k (url)}
+                  {@const on = (r.src && videos.includes(r.src) ? r.src : videos[0]) === url}
+                  <button type="button" role="radio" aria-checked={on} aria-label="{t.whichVideo} {k + 1}" onclick={() => (r.src = url)} data-testid="scene-video"
+                    class="relative h-16 w-12 overflow-hidden rounded-md border-2 {on ? 'border-[color:var(--co-signal)]' : 'border-transparent opacity-60'}">
+                    <video src={url} muted playsinline preload="metadata" class="h-full w-full object-cover"></video>
+                    <span class="absolute left-0.5 top-0.5 rounded-full bg-black/70 px-1 text-[10px] font-bold text-white">{k + 1}</span>
+                  </button>
+                {/each}
+              </div>
+            </div>
+          {/if}
           {#if r.kind === 'club.promo' && !r.images.some((u) => photos.includes(u))}
             <div class="grid gap-1">
               <span class="text-xs text-muted">{t.color}</span>

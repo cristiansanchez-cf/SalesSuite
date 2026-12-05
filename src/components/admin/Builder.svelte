@@ -88,6 +88,15 @@
     if (!res.ok) { error = out.error ?? t.errStatus(res.status); return null; }
     return out;
   }
+  /** Mueve un vídeo una posición (el primero es el principal y el de la persona del móvil en el directo). */
+  async function moveVideo(i: number, d: number) {
+    const urls = [...allVideos];
+    const j = i + d;
+    if (j < 0 || j >= urls.length) return;
+    [urls[i], urls[j]] = [urls[j]!, urls[i]!];
+    const st = await postMedia({ step: 'order', kind: 'video', urls });
+    if (st) { s = st; error = null; previewKey++; }
+  }
   async function uploadMedia(kind: 'logo' | 'photo' | 'video' | 'site', files: FileList | null) {
     for (const file of Array.from(files ?? []).slice(0, kind === 'photo' ? 8 : kind === 'video' ? Math.max(1, 4 - allVideos.length) : 1)) {
       uploading = kind;
@@ -921,7 +930,7 @@
                 </div>
               {/if}
               {#if item.blockType === 'live-screen'}
-                <LiveScenes {item} photos={media.photos ?? []} hasVideo={!!media.video} {editable} t={t.scenes} onsave={(sc) => saveScenes(item, sc)} />
+                <LiveScenes {item} photos={media.photos ?? []} videos={allVideos} hasVideo={!!media.video} {editable} t={t.scenes} onsave={(sc) => saveScenes(item, sc)} />
               {/if}
               {#if openTexts === item.id}
                 <TextsEditor {item} {editable} t={t.texts} onsave={(o) => saveTexts(item, o)} onclose={() => (openTexts = null)} />
@@ -1141,8 +1150,16 @@
               <p class="media-tile__label">{t.media.video}</p>
               {#if allVideos.length}
                 <div class="grid grid-cols-2 gap-1.5">
-                  {#each allVideos as url (url)}
-                    <div class="media-thumb media-thumb--video"><video src={url} muted loop playsinline autoplay></video><button type="button" class="media-x" onclick={() => removeMedia(url)} aria-label={t.media.remove}>✕</button></div>
+                  {#each allVideos as url, k (url)}
+                    <div class="media-thumb media-thumb--video" data-testid="media-video-item"><video src={url} muted loop playsinline autoplay></video><button type="button" class="media-x" onclick={() => removeMedia(url)} aria-label={t.media.remove}>✕</button>
+                      <span class="media-n">{k + 1}</span>
+                      {#if allVideos.length > 1}
+                        <span class="media-move">
+                          <button type="button" disabled={k === 0} onclick={() => moveVideo(k, -1)} aria-label={t.media.moveEarlier} data-testid="media-video-up">←</button>
+                          <button type="button" disabled={k === allVideos.length - 1} onclick={() => moveVideo(k, 1)} aria-label={t.media.moveLater} data-testid="media-video-down">→</button>
+                        </span>
+                      {/if}
+                    </div>
                   {/each}
                   {#if allVideos.length < 4}
                     <label class="media-add media-add--sm">{uploading === 'video' ? '…' : '＋'}<input type="file" accept="video/mp4,video/webm" multiple class="sr-only" disabled={!!uploading} onchange={(e) => uploadMedia('video', e.currentTarget.files)} data-testid="media-video-input" /></label>
@@ -1650,5 +1667,9 @@
   .social-link { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .5rem; padding: 1rem 1rem 0; }
   .social-link .co-help { grid-column: 1 / -1; }
   .social-report { margin: .75rem 1rem 0; padding: .75rem 1rem; border-radius: .75rem; background: var(--console-chip-bg); font-size: .85rem; display: grid; gap: .25rem; }
+  .media-n { position: absolute; top: .25rem; left: .25rem; min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: .75rem; font-weight: 700; display: grid; place-items: center; }
+  .media-move { position: absolute; left: .25rem; right: .25rem; bottom: .25rem; display: flex; justify-content: space-between; }
+  .media-move button { width: 1.8rem; height: 1.6rem; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: .8rem; }
+  .media-move button:disabled { opacity: .25; }
   .media-x { position: absolute; top: .25rem; right: .25rem; width: 1.6rem; height: 1.6rem; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; font-size: .75rem; }
 </style>

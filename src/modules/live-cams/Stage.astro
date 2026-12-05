@@ -20,6 +20,15 @@ const pic = (i: number) => (photos.length ? photos[i % photos.length] : undefine
 // El primer vídeo es el del asistente del móvil (la última cámara); los siguientes, las que ya están en pantalla.
 const vid = (slot: number) => (slot === last ? videos[0] : videos[slot + 1]) ?? null;
 const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
+// Sin QR propio: uno de atrezzo con pinta de QR (sus tres esquinas y módulos), no un tablero. No escanea.
+const QN = 25;
+let seed = 7;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+const eye = (x: number, y: number) => (x < 8 && y < 8) || (x > QN - 9 && y < 8) || (x < 8 && y > QN - 9);
+const dots: string[] = [];
+for (let y = 0; y < QN; y++) for (let x = 0; x < QN; x++) if (!eye(x, y) && rnd() > 0.52) dots.push(`M${x} ${y}h1v1h-1z`);
+const eyes = [[0, 0], [QN - 7, 0], [0, QN - 7]].map(([x, y]) => `M${x} ${y}h7v7h-7zM${x! + 1} ${y! + 1}v5h5v-5zM${x! + 2} ${y! + 2}h3v3h-3z`).join('');
+const fakeQr = `<svg viewBox="-1 -1 ${QN + 2} ${QN + 2}" xmlns="http://www.w3.org/2000/svg"><path fill="#08030c" fill-rule="evenodd" d="${eyes}${dots.join('')}"/></svg>`;
 ---
 <div class:list={['lc-stage', float && 'lc-stage--float']} data-step="invite" data-n={n} aria-hidden="true">
   <!-- La pantalla grande -->
@@ -27,7 +36,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
     <div class="lc-tv__top"><span class="lc-tv__event">{logo ? <img class="lc-tv__logo" src={logo} alt="" /> : eventName.toUpperCase()}</span><span class="lc-tv__live"><i></i><span><b>LIVE · CÁMARAS</b><small>DESDE LA SALA</small></span></span><span class="lc-tv__brand">enjoy the club</span></div>
     <div class="lc-tvs lc-tvs--invite">
       <p class="lc-tvs__title">Tu cámara en la pantalla grande</p>
-      <div class="lc-qr lc-qr--big">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake"></span>}</div>
+      <div class="lc-qr lc-qr--big">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake" set:html={fakeQr}></span>}</div>
     </div>
     <div class="lc-tvs lc-tvs--cams">
       {onScreen.map((name, i) => (
@@ -36,7 +45,7 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
           <span class="lc-badge"><em>{initial(name)}</em>{name}</span>
         </div>
       ))}
-      <div class="lc-qrmini"><span>SAL EN PANTALLA</span><div class="lc-qr">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake"></span>}</div></div>
+      <div class="lc-qrmini"><span>SAL EN PANTALLA</span><div class="lc-qr">{qrImage ? <img src={qrImage} alt="" /> : <span class="lc-qr__fake" set:html={fakeQr}></span>}</div></div>
     </div>
     <div class="lc-tvs lc-tvs--photo">
       <div class="lc-cam lc-cam--photo"><Cam src={pic(n)} i={n + 1} /><span class="lc-badge"><em>{initial(me)}</em>{me} · también una foto</span></div>
@@ -141,9 +150,9 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
   [data-step=after] .lc-tvs--photo { opacity: 1; }
   .lc-tvs--invite { flex-direction: column; gap: 3cqw; }
   .lc-tvs__title { margin: 0; font-size: 5.4cqw; font-weight: 800; letter-spacing: -.02em; text-align: center; }
-  .lc-qr { background: #d6d6d6; border-radius: 1cqw; padding: .8cqw; box-shadow: 0 0 0 .5cqw #a6a6a6; }
+  .lc-qr { background: #fff; border-radius: 1.2cqw; padding: 1cqw; box-shadow: 0 1cqw 3cqw rgba(0,0,0,.45); }
   .lc-qr--big { width: 18cqw; aspect-ratio: 1; } .lc-qr img, .lc-qr__fake { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .lc-qr__fake { background: repeating-conic-gradient(#111 0 25%, #d6d6d6 0 50%) 0 0 / 14% 14%; }
+  .lc-qr__fake :global(svg) { display: block; width: 100%; height: 100%; }
   /* Las cámaras: verticales, una al lado de otra, con su nombre; entran de una en una. */
   .lc-tvs--cams { gap: 2.2cqw; padding-top: 5cqw; }
   .lc-cam { position: relative; height: 46cqw; aspect-ratio: 9 / 16; border-radius: 1.6cqw; overflow: hidden; box-shadow: 0 1.6cqw 4cqw rgba(0,0,0,.6), 0 0 0 .2cqw rgba(255,255,255,.08);
@@ -156,7 +165,8 @@ const initial = (s: string) => s.trim()[0]?.toUpperCase() ?? '·';
   .lc-stage:not(.is-cam-2) .lc-cam[data-slot="2"], .lc-stage:not(.is-cam-3) .lc-cam[data-slot="3"] { width: 0; margin-inline: -1.1cqw; }
   .lc-cam :global(.lc-art), .lc-ph__cam :global(.lc-art) { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; display: block; }
   /* Movimiento de cámara en la mano (las fotos no son vídeo: así se nota que es en directo). */
-  .lc-cam :global(.lc-art), .lc-ph__cam :global(.lc-art) { animation: lc-hand 5s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.3s); }
+  .lc-cam :global(video.lc-art), .lc-ph__cam :global(video.lc-art) { inset: 0; width: 100%; height: 100%; animation: none; }
+  .lc-cam :global(img.lc-art), .lc-cam :global(svg.lc-art), .lc-ph__cam :global(img.lc-art), .lc-ph__cam :global(svg.lc-art) { animation: lc-hand 5s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -1.3s); }
   @keyframes lc-hand { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-1.5%, 1%) scale(1.03) rotate(-.6deg); } 100% { transform: translate(1.2%, -1%) scale(1.02) rotate(.5deg); } }
   .lc-badge { position: absolute; left: 1.2cqw; bottom: 1.2cqw; display: inline-flex; align-items: center; gap: .7cqw; padding: .5cqw 1cqw .5cqw .5cqw; border-radius: 99px; background: rgba(8,3,12,.82); font-size: 1.35cqw; font-weight: 700; white-space: nowrap; max-width: calc(100% - 2.4cqw); overflow: hidden; text-overflow: ellipsis; }
   .lc-badge em { font-style: normal; width: 2.2cqw; height: 2.2cqw; border-radius: 99px; background: var(--pk); display: grid; place-items: center; font-size: 1.2cqw; flex: none; }

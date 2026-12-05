@@ -17,7 +17,10 @@ type Props = LiveScreenProps & ModuleBaseProps;
 const { eyebrow, title, lede, venueName, djName, qrImage, photos, covers, phone, scenes: baseScenes, videoScene, venueVideo, autoplay, ctx } = Astro.props;
 const t = (s: string) => interpolate(s, ctx);
 // Lo personalizado del cliente (Personalizar) manda sobre lo de ejemplo: su logo, sus fotos, su vídeo.
-const media = ctx.media ?? {};
+const uploadedVideos = [ctx.media?.video, ...(ctx.media?.videos ?? [])].filter((v): v is string => !!v);
+// El vídeo elegido en «Pantallas» (si sigue subido); si no, el principal.
+const pickedVideo = baseScenes.find((s) => (s.video || s.scene === 'tp.idle' || s.scene === 'club.idle') && s.src && uploadedVideos.includes(s.src))?.src;
+const media = { ...(ctx.media ?? {}), ...(pickedVideo ? { video: pickedVideo } : {}) };
 // Lo que el cliente no tiene, no se enseña: sin canciones, ninguna pantalla de canciones; igual con fotos y mensajes.
 const feat = featuresOf(media.features);
 // El carrusel y el anuncio son del local (sus fotos), no del público: salen siempre.

@@ -27,7 +27,9 @@ describe('directo desde los móviles', () => {
     const m = t.catalog.find((c: { key: string }) => c.key === 'directo-moviles');
     expect(m.block_type).toBe('live-cams');
     expect(m.default_price).toBeNull();
-    expect(liveCamsSchema.safeParse(m.props).success).toBe(true);
+    // Los «asset:» los cambia por su URL el alta del espacio.
+    expect(liveCamsSchema.safeParse(JSON.parse(JSON.stringify(m.props).replaceAll('asset:', '/'))).success).toBe(true);
+    expect(m.props.qrImage).toBe('asset:img/tabs/qr.webp');
     expect(m.props.badge).toBe('Módulo nuevo');
     expect(m.props.note).toMatch(/ensayo técnico/);
     expect(m.props.note).toMatch(/plan B/);

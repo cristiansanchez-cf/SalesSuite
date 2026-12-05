@@ -138,7 +138,7 @@ const es = {
     title: 'Pantallas', help: 'Qué sale en la pantalla en vivo de esta propuesta, en orden. El texto sale en la pantalla; las fotos, de las que subes en Personaliza.',
     edit: 'Elegir pantallas', custom: 'Pantallas hechas para esta propuesta', reset: 'Volver a las del catálogo', save: 'Guardar pantallas', cancel: 'Cancelar',
     add: 'Añadir pantalla…', addLove: 'Añadir «Encontrar el amor»', name: 'Nombre (a la izquierda)', text: 'Texto en la pantalla', says: 'Qué cuentas tú (debajo del nombre)',
-    photos: 'Fotos', textOnly: 'Solo texto', color: 'Color del anuncio (sin foto)', colors: { dark: 'Oscuro', yellow: 'Amarillo', pink: 'Rosa', orange: 'Naranja', violet: 'Morado', white: 'Blanco' } as Record<string, string>, noPhotos: 'Sube fotos en Personaliza para elegirlas aquí.', noVideo: 'Sube su vídeo en Personaliza para que salga.', idleVideo: 'Aquí sale su vídeo de fondo con el QR en pequeño encima.', idleNoVideo: 'Sin su vídeo, unos visuales de ejemplo. Súbelo en Personaliza y saldrá aquí.',
+    photos: 'Fotos', textOnly: 'Solo texto', color: 'Color del anuncio (sin foto)', colors: { dark: 'Oscuro', yellow: 'Amarillo', pink: 'Rosa', orange: 'Naranja', violet: 'Morado', white: 'Blanco' } as Record<string, string>, noPhotos: 'Sube fotos en Personaliza para elegirlas aquí.', noVideo: 'Sube su vídeo en Personaliza para que salga.', idleVideo: 'Aquí sale su vídeo de fondo con el QR en pequeño encima.', whichVideo: 'Qué vídeo', idleNoVideo: 'Sin su vídeo, unos visuales de ejemplo. Súbelo en Personaliza y saldrá aquí.',
     up: 'Subir', down: 'Bajar', remove: 'Quitar', max: (n: number) => `Hasta ${n} pantallas.`,
     kinds: {
       'tp.idle': 'Sus visuales (su vídeo) + QR pequeño', video: 'Su vídeo (lo sube desde el móvil)', 'tp.full': 'Foto a pantalla completa sobre sus visuales',
@@ -165,7 +165,7 @@ const es = {
   media: {
     title: (c: string) => `Personaliza para ${c}`, client: 'tu cliente',
     lede: 'Su logo, fotos de su local (o de su Instagram) y un vídeo con sus visuales. Salen en la pantalla de la propuesta: «wow, es mi local».',
-    logo: 'Logo', photos: 'Fotos', video: 'Vídeos', addLogo: '＋ Su logo', addVideo: '＋ Su vídeo (MP4, hasta 30 MB)', videosHint: 'Hasta 4. El primero sale en la pantalla en vivo; todos, en las cámaras del directo desde los móviles.',
+    logo: 'Logo', photos: 'Fotos', video: 'Vídeos', addLogo: '＋ Su logo', addVideo: '＋ Su vídeo (MP4, hasta 30 MB)', videosHint: 'Hasta 4; ordénalos con las flechas. En el directo desde los móviles, el 1 es la persona del móvil (la que el realizador pone en pantalla) y los demás, las cámaras que ya están en directo, de izquierda a derecha. En la pantalla en vivo eliges cuál en «Pantallas».', moveEarlier: 'Mover antes', moveLater: 'Mover después',
     uploading: 'Subiendo…', remove: 'Quitar', uploadFail: 'No se ha podido subir el archivo. Prueba otra vez.',
     where: 'Se ven en «Pantalla en vivo»: su logo arriba, sus fotos en «Foto» y su vídeo de fondo.',
     has: '¿Qué tiene? (lo que no, no se enseña)', style: 'Su música', features: { songs: 'Canciones', photos: 'Fotos en pantalla', messages: 'Mensajes', album: 'Álbum' },
@@ -363,7 +363,7 @@ export const builderMessages = defineMessages({
       title: 'Screens', help: 'What the live screen shows in this proposal, in order. The text appears on the screen; photos come from the ones you upload in Personalise.',
       edit: 'Choose screens', custom: 'Screens made for this proposal', reset: 'Back to the catalogue ones', save: 'Save screens', cancel: 'Cancel',
       add: 'Add screen…', addLove: 'Add «Find love»', name: 'Name (on the left)', text: 'Text on the screen', says: 'What you say (under the name)',
-      photos: 'Photos', textOnly: 'Text only', color: 'Announcement colour (no photo)', colors: { dark: 'Dark', yellow: 'Yellow', pink: 'Pink', orange: 'Orange', violet: 'Purple', white: 'White' } as Record<string, string>, noPhotos: 'Upload photos in Personalise to choose them here.', noVideo: 'Upload their video in Personalise for it to show.', idleVideo: 'Their video plays here in the background with the small QR on top.', idleNoVideo: 'Without their video, sample visuals. Upload it in Personalise and it will show here.',
+      photos: 'Photos', textOnly: 'Text only', color: 'Announcement colour (no photo)', colors: { dark: 'Dark', yellow: 'Yellow', pink: 'Pink', orange: 'Orange', violet: 'Purple', white: 'White' } as Record<string, string>, noPhotos: 'Upload photos in Personalise to choose them here.', noVideo: 'Upload their video in Personalise for it to show.', idleVideo: 'Their video plays here in the background with the small QR on top.', whichVideo: 'Which video', idleNoVideo: 'Without their video, sample visuals. Upload it in Personalise and it will show here.',
       up: 'Move up', down: 'Move down', remove: 'Remove', max: (n: number) => `Up to ${n} screens.`,
       kinds: {
         'tp.idle': 'Their visuals (their video) + small QR', video: 'Their video (uploaded from the phone)', 'tp.full': 'Full-screen photo over their visuals',
@@ -390,7 +390,7 @@ export const builderMessages = defineMessages({
     media: {
       title: (c) => `Personalise for ${c}`, client: 'your customer',
       lede: 'Their logo, photos of their venue (or from their Instagram) and a video with their visuals. They show up on the proposal screen: “wow, that is my place”.',
-      logo: 'Logo', photos: 'Photos', video: 'Videos', addLogo: '＋ Their logo', addVideo: '＋ Their video (MP4, up to 30 MB)', videosHint: 'Up to 4. The first shows on the live screen; all of them, in the live cams from phones.',
+      logo: 'Logo', photos: 'Photos', video: 'Videos', addLogo: '＋ Their logo', addVideo: '＋ Their video (MP4, up to 30 MB)', videosHint: 'Up to 4; reorder them with the arrows. In live cams from phones, 1 is the person on the phone (the one the producer puts on screen) and the rest, the cams already live, left to right. On the live screen you pick which one in «Screens».', moveEarlier: 'Move earlier', moveLater: 'Move later',
       uploading: 'Uploading…', remove: 'Remove', uploadFail: 'The file could not be uploaded. Try again.',
       where: 'They appear in “Live screen”: their logo on top, their photos in “Photo” and their video as background.',
       has: 'What do they have? (what they do not, is not shown)', style: 'Their music', features: { songs: 'Songs', photos: 'Photos on screen', messages: 'Messages', album: 'Album' },
@@ -585,7 +585,7 @@ export const builderMessages = defineMessages({
       title: 'Ecrãs', help: 'O que aparece no ecrã ao vivo desta proposta, por ordem. O texto sai no ecrã; as fotos, das que carrega em Personalizar.',
       edit: 'Escolher ecrãs', custom: 'Ecrãs feitos para esta proposta', reset: 'Voltar aos do catálogo', save: 'Guardar ecrãs', cancel: 'Cancelar',
       add: 'Adicionar ecrã…', addLove: 'Adicionar «Encontrar o amor»', name: 'Nome (à esquerda)', text: 'Texto no ecrã', says: 'O que conta (debaixo do nome)',
-      photos: 'Fotos', textOnly: 'Só texto', color: 'Cor do anúncio (sem foto)', colors: { dark: 'Escuro', yellow: 'Amarelo', pink: 'Rosa', orange: 'Laranja', violet: 'Roxo', white: 'Branco' } as Record<string, string>, noPhotos: 'Carregue fotos em Personalizar para as escolher aqui.', noVideo: 'Carregue o vídeo em Personalizar para que apareça.', idleVideo: 'Aqui aparece o seu vídeo de fundo com o QR pequeno por cima.', idleNoVideo: 'Sem o vídeo, visuais de exemplo. Carregue-o em Personalizar e aparece aqui.',
+      photos: 'Fotos', textOnly: 'Só texto', color: 'Cor do anúncio (sem foto)', colors: { dark: 'Escuro', yellow: 'Amarelo', pink: 'Rosa', orange: 'Laranja', violet: 'Roxo', white: 'Branco' } as Record<string, string>, noPhotos: 'Carregue fotos em Personalizar para as escolher aqui.', noVideo: 'Carregue o vídeo em Personalizar para que apareça.', idleVideo: 'Aqui aparece o seu vídeo de fundo com o QR pequeno por cima.', whichVideo: 'Que vídeo', idleNoVideo: 'Sem o vídeo, visuais de exemplo. Carregue-o em Personalizar e aparece aqui.',
       up: 'Subir', down: 'Descer', remove: 'Remover', max: (n: number) => `Até ${n} ecrãs.`,
       kinds: {
         'tp.idle': 'Os seus visuais (o vídeo) + QR pequeno', video: 'O seu vídeo (carregado do telemóvel)', 'tp.full': 'Foto em ecrã inteiro sobre os visuais',
@@ -612,7 +612,7 @@ export const builderMessages = defineMessages({
     media: {
       title: (c) => `Personalize para ${c}`, client: 'seu cliente',
       lede: 'O logo, fotos do local (ou do Instagram) e um vídeo com os visuais dele. Aparecem na tela da proposta: «uau, é o meu local».',
-      logo: 'Logo', photos: 'Fotos', video: 'Vídeos', addLogo: '＋ Logo dele', addVideo: '＋ Vídeo dele (MP4, até 30 MB)', videosHint: 'Até 4. O primeiro aparece na tela ao vivo; todos, nas câmeras ao vivo dos celulares.',
+      logo: 'Logo', photos: 'Fotos', video: 'Vídeos', addLogo: '＋ Logo dele', addVideo: '＋ Vídeo dele (MP4, até 30 MB)', videosHint: 'Até 4; ordene com as setas. Nas câmeras ao vivo dos celulares, o 1 é a pessoa do celular (a que o realizador põe na tela) e os outros, as câmeras que já estão ao vivo, da esquerda para a direita. Na tela ao vivo você escolhe qual em «Telas».', moveEarlier: 'Mover antes', moveLater: 'Mover depois',
       uploading: 'Enviando…', remove: 'Remover', uploadFail: 'Não foi possível enviar o arquivo. Tente de novo.',
       where: 'Aparecem em «Tela ao vivo»: o logo em cima, as fotos em «Foto» e o vídeo de fundo.',
       has: 'O que ele tem? (o que não tem, não aparece)', style: 'A música dele', features: { songs: 'Músicas', photos: 'Fotos na tela', messages: 'Mensagens', album: 'Álbum' },
@@ -807,7 +807,7 @@ export const builderMessages = defineMessages({
       title: '화면', help: '이 제안서의 라이브 화면에 나오는 것과 순서입니다. 텍스트는 화면에, 사진은 맞춤 설정에서 올린 것 중에서 고릅니다.',
       edit: '화면 고르기', custom: '이 제안서용 화면', reset: '카탈로그 화면으로 되돌리기', save: '화면 저장', cancel: '취소',
       add: '화면 추가…', addLove: '«사랑 찾기» 추가', name: '이름(왼쪽)', text: '화면 텍스트', says: '설명(이름 아래)',
-      photos: '사진', textOnly: '텍스트만', color: '공지 색상(사진 없을 때)', colors: { dark: '어두운색', yellow: '노랑', pink: '분홍', orange: '주황', violet: '보라', white: '흰색' } as Record<string, string>, noPhotos: '맞춤 설정에서 사진을 올리면 여기서 고를 수 있습니다.', noVideo: '맞춤 설정에서 영상을 올려야 나옵니다.', idleVideo: '여기에 고객 영상이 배경으로 나오고 작은 QR이 위에 표시됩니다.', idleNoVideo: '영상이 없으면 예시 비주얼이 나옵니다. 맞춤 설정에서 올리면 여기에 나옵니다.',
+      photos: '사진', textOnly: '텍스트만', color: '공지 색상(사진 없을 때)', colors: { dark: '어두운색', yellow: '노랑', pink: '분홍', orange: '주황', violet: '보라', white: '흰색' } as Record<string, string>, noPhotos: '맞춤 설정에서 사진을 올리면 여기서 고를 수 있습니다.', noVideo: '맞춤 설정에서 영상을 올려야 나옵니다.', idleVideo: '여기에 고객 영상이 배경으로 나오고 작은 QR이 위에 표시됩니다.', whichVideo: '영상 선택', idleNoVideo: '영상이 없으면 예시 비주얼이 나옵니다. 맞춤 설정에서 올리면 여기에 나옵니다.',
       up: '위로', down: '아래로', remove: '삭제', max: (n: number) => `최대 ${n}개 화면.`,
       kinds: {
         'tp.idle': '고객 비주얼(영상) + 작은 QR', video: '고객 영상(휴대폰에서 업로드)', 'tp.full': '비주얼 위 전체 화면 사진',
@@ -834,7 +834,7 @@ export const builderMessages = defineMessages({
     media: {
       title: (c) => `${c} 맞춤 설정`, client: '고객',
       lede: '로고, 매장 사진(또는 인스타그램 사진), 고객의 영상을 넣으세요. 제안서 화면에 나와 «와, 우리 매장이다»라고 느끼게 합니다.',
-      logo: '로고', photos: '사진', video: '영상', addLogo: '＋ 로고', addVideo: '＋ 영상 (MP4, 최대 30MB)', videosHint: '최대 4개. 첫 번째는 라이브 스크린에, 모두 휴대폰 라이브 카메라에 나옵니다.',
+      logo: '로고', photos: '사진', video: '영상', addLogo: '＋ 로고', addVideo: '＋ 영상 (MP4, 최대 30MB)', videosHint: '최대 4개, 화살표로 순서를 바꿉니다. 휴대폰 라이브에서 1번은 휴대폰 속 사람(연출자가 화면에 올리는 사람), 나머지는 이미 방송 중인 카메라(왼쪽부터)입니다. 라이브 스크린에서는 «화면»에서 고릅니다.', moveEarlier: '앞으로', moveLater: '뒤로',
       uploading: '업로드 중…', remove: '삭제', uploadFail: '파일을 올리지 못했어요. 다시 시도하세요.',
       where: '«라이브 화면»에 표시됩니다: 위쪽에 로고, «사진»에 사진, 배경에 영상.',
       has: '무엇이 있나요? (없는 것은 보여주지 않아요)', style: '음악 스타일', features: { songs: '노래', photos: '화면 사진', messages: '메시지', album: '앨범' },

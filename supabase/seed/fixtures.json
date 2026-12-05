@@ -985,6 +985,7 @@
         "eventName": "Convención anual",
         "cams": 3,
         "photos": [],
+        "qrImage": "/demo/enjoy/img/qr.webp",
         "note": "Módulo nuevo sobre la plataforma que ya funciona en eventos. Se activa con garantías: ensayo técnico con vuestro equipo y 20–30 móviles, un técnico nuestro en sala y plan B automático con fotos si la red falla.",
         "autoplay": true
       }

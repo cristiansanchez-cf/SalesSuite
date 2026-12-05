@@ -42,6 +42,8 @@ export const liveScreenSchema = z.object({
     color: z.enum(PROMO_COLORS).optional(),
     /** Pantalla «Su vídeo»: el móvil sube su vídeo y sale de fondo (con su vídeo subido en Personalizar). */
     video: z.boolean().optional(),
+    /** Su vídeo en esta pantalla: cuál de los subidos en Personalizar (sin él, el principal). */
+    src: url.optional(),
   })).min(1).max(16),
   /** Vídeo del local de ejemplo (los visuales sobre los que va el modo transparente). webm y mp4: cada navegador coge el suyo. */
   venueVideo: z.object({ webm: url.optional(), mp4: url.optional(), poster: url.optional() }).optional(),
